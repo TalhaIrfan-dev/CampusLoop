@@ -336,3 +336,23 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Shared top navigation layout */
+.account-shell {
+    display: block;
+    min-height: auto;
+}
+
+.account-main {
+    width: min(1200px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 38px 0 48px;
+}
+
+@media (max-width: 700px) {
+    .account-main {
+        width: calc(100% - 32px);
+        padding: 25px 0 36px;
+    }
+}
