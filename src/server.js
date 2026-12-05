@@ -13,6 +13,7 @@ const db = require("./config/db");
 const requestRouter = require("./routes/requestRoutes");
 const offerRouter = require("./routes/offerRoutes");
 const transactionRouter = require("./routes/transactionRoutes");
+const requestResponseRouter = require("./routes/requestResponseRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -47,6 +48,7 @@ app.use("/auth/register", signupRouter);
 app.use("/auth/login", loginRouter);
 app.use("/requests", requestRouter);
 app.use("/", offerRouter);
+app.use("/", requestResponseRouter);
 app.use("/transactions", transactionRouter);
 
 app.post("/auth/logout", (req, res) => {
