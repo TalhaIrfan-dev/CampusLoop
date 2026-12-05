@@ -8,7 +8,7 @@
 <p><%= currentUserId === Number(conversation.buyer_user_id) ? conversation.seller_name : conversation.buyer_name %></p></div>
 <span id="chat-connection-status">Connecting…</span></div>
 <section class="content-panel" id="chat-messages" style="max-height:520px;overflow-y:auto">
-<% messages.forEach(message => { %><article class="activity-row" data-message-id="<%= message.message_id %>"><div class="activity-text">
+<% messages.forEach(message => { %><article class="activity-row chat-message <%= Number(message.sender_user_id) === currentUserId ? 'chat-message-own' : 'chat-message-other' %>" data-message-id="<%= message.message_id %>"><div class="activity-text">
 <strong><%= Number(message.sender_user_id) === currentUserId ? 'You' : message.sender_name %></strong>
 <% if (message.message_type === 'image') { %><a href="<%= message.image_url %>" target="_blank" rel="noopener"><img class="chat-image" src="<%= message.image_url %>" alt="Shared image" loading="lazy"></a><% } else { %><p><%= message.message_text %></p><% } %><small><%= new Date(message.created_at).toLocaleString('en-PK') %></small>
 </div></article><% }) %>
