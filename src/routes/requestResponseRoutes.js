@@ -25,7 +25,7 @@ router.post("/request-responses/:id/reject", requireAuth, asyncHandler(async (re
     const responseId = positiveId(req.params.id);
     if (!responseId) return res.status(404).send("Request response not found.");
     const [rows] = await db.execute(
-        "SELECT r.user_id AS requester_user_id, rr.status FROM request_responses rr " +
+        "SELECT r.user_id AS requester_user_id, rr.status, rr.request_listing_id FROM request_responses rr " +
         "JOIN listings r ON r.listing_id = rr.request_listing_id WHERE rr.response_id = ?",
         [responseId]
     );
@@ -39,7 +39,7 @@ router.post("/request-responses/:id/reject", requireAuth, asyncHandler(async (re
         [responseId]
     );
     if (!result.affectedRows) return res.status(409).send("This response has already been decided.");
-    res.redirect("/requests/" + req.body.requestListingId);
+    res.redirect("/requests/" + rows[0].request_listing_id);
 }));
 
 router.use((error, req, res, next) => {
