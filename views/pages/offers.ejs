@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= view === 'incoming' ? 'Incoming offers' : 'Sent offers' %> | CampusLoop</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<%- include('../partials/navbar', { activePage: 'offers', showLogin: false, showSignup: false, showCreateListing: true }) %>
+<main class="container page-main">
+    <div class="page-heading"><div><span class="eyebrow">Marketplace activity</span><h1><%= view === 'incoming' ? 'Incoming' : 'Sent' %> <span>offers.</span></h1>
+    <p><%= view === 'incoming' ? 'Review offers made on your listings.' : 'Track the offers you have sent to other students.' %></p></div></div>
+    <div class="market-heading-actions" style="margin-bottom:24px">
+        <a class="btn <%= view === 'incoming' ? 'btn-primary' : 'btn-outline' %>" href="/offers/incoming">Incoming</a>
+        <a class="btn <%= view === 'sent' ? 'btn-primary' : 'btn-outline' %>" href="/offers/sent">Sent</a>
+    </div>
+    <% if (offers.length) { %>
+        <section class="content-panel">
+        <% offers.forEach(offer => { %><div class="activity-row"><div class="activity-text">
+            <strong><%= offer.listing_title %> · <%= offer.listing_type %></strong>
+            <small><%= view === 'incoming' ? 'From ' + offer.buyer_name : 'Seller: ' + offer.seller_name %></small>
+            <% if (offer.proposed_amount !== null) { %><small>Proposed amount: PKR <%= Number(offer.proposed_amount).toLocaleString('en-PK') %></small><% } %>
+            <% if (offer.offered_listing_title || offer.offered_item_title) { %><small>Exchange item: <%= offer.offered_listing_title || offer.offered_item_title %></small><% } %>
+            <% if (offer.message) { %><small><%= offer.message %></small><% } %>
+            <small>Status: <strong><%= offer.status %></strong></small>
+            <% if (view === 'incoming' && offer.status === 'pending') { %><div class="my-listing-actions">
+                <form method="POST" action="/offers/<%= offer.offer_id %>/accept"><button class="btn btn-primary" type="submit">Accept</button></form>
+                <form method="POST" action="/offers/<%= offer.offer_id %>/reject"><button class="btn btn-outline" type="submit">Reject</button></form>
+            </div><% } %>
+        </div></div><% }) %>
+        </section>
+    <% } else { %><div class="market-empty-state"><h2>No offers here yet</h2><p>Offers will appear here when students interact with your listings.</p><a class="btn btn-primary" href="/marketplace">Browse marketplace</a></div><% } %>
+</main>
+<%- include('../partials/footer', { showTagline: false }) %></body></html>
