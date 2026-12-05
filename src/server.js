@@ -1,6 +1,8 @@
 require("dotenv").config();
 
 const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
 const session = require("express-session");
 const multer = require("multer");
 const path = require("path");
@@ -14,8 +16,10 @@ const requestRouter = require("./routes/requestRoutes");
 const offerRouter = require("./routes/offerRoutes");
 const transactionRouter = require("./routes/transactionRoutes");
 const requestResponseRouter = require("./routes/requestResponseRoutes");
+const chatRouter = require("./routes/chatRoutes");
 
 const app = express();
+const server = http.createServer(app);
 const PORT = process.env.PORT || 3000;
 const uploadDirectory = path.join(__dirname, "../public/uploads/listings");
 
@@ -26,7 +30,7 @@ app.use(express.static(path.join(__dirname, "../public")));
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "../views"));
 
-app.use(session({
+const sessionMiddleware = session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
@@ -36,7 +40,8 @@ app.use(session({
         sameSite: "lax",
         maxAge: 24 * 60 * 60 * 1000
     }
-}));
+});
+app.use(sessionMiddleware);
 
 app.use((req, res, next) => {
     res.locals.isLoggedIn = Boolean(req.session.user);
@@ -50,6 +55,7 @@ app.use("/requests", requestRouter);
 app.use("/", offerRouter);
 app.use("/", requestResponseRouter);
 app.use("/transactions", transactionRouter);
+app.use("/messages", chatRouter);
 
 app.post("/auth/logout", (req, res) => {
     req.session.destroy((error) => {
@@ -510,6 +516,116 @@ app.use((error, req, res, next) => {
     return res.status(500).send("An error occurred while uploading the image.");
 });
 
-app.listen(PORT, () => {
+
+const io = new Server(server);
+
+io.use((socket, next) => {
+    sessionMiddleware(socket.request, {}, (error) => {
+        if (error) return next(error);
+        if (!socket.request.session || !socket.request.session.user) {
+            return next(new Error("Authentication required."));
+        }
+        next();
+    });
+});
+
+io.on("connection", (socket) => {
+    const userId = Number(socket.request.session.user.userId);
+    let joinedConversationId = null;
+
+    socket.on("conversation:join", async (rawId) => {
+        const conversationId = Number(rawId);
+        if (!Number.isSafeInteger(conversationId) || conversationId <= 0) return;
+        try {
+            const [rows] = await db.execute(
+                "SELECT c.conversation_id FROM conversations c " +
+                "JOIN transactions t ON t.transaction_id = c.transaction_id " +
+                "WHERE c.conversation_id = ? AND (t.buyer_user_id = ? OR t.seller_user_id = ?)",
+                [conversationId, userId, userId]
+            );
+            if (!rows.length) {
+                socket.emit("chat:error", "You cannot access this conversation.");
+                return;
+            }
+            if (joinedConversationId) socket.leave("conversation:" + joinedConversationId);
+            joinedConversationId = conversationId;
+            socket.join("conversation:" + conversationId);
+        } catch (error) {
+            console.error("Chat join error:", error);
+            socket.emit("chat:error", "Unable to open this conversation.");
+        }
+    });
+
+    socket.on("message:send", async (payload, acknowledge) => {
+        const reply = typeof acknowledge === "function" ? acknowledge : () => {};
+        const conversationId = Number(payload && payload.conversationId);
+        const messageText = String(payload && payload.messageText || "").trim();
+        if (!Number.isSafeInteger(conversationId) || conversationId <= 0 ||
+            conversationId !== joinedConversationId) {
+            return reply({ ok: false, error: "Join a valid conversation first." });
+        }
+        if (!messageText || messageText.length > 2000) {
+            return reply({ ok: false, error: "Messages must contain 1 to 2000 characters." });
+        }
+        try {
+            const [access] = await db.execute(
+                "SELECT c.conversation_id FROM conversations c " +
+                "JOIN transactions t ON t.transaction_id = c.transaction_id " +
+                "WHERE c.conversation_id = ? AND (t.buyer_user_id = ? OR t.seller_user_id = ?)",
+                [conversationId, userId, userId]
+            );
+            if (!access.length) return reply({ ok: false, error: "Conversation access denied." });
+
+            const connection = await db.getConnection();
+            let messageId;
+            try {
+                await connection.beginTransaction();
+                const [insert] = await connection.execute(
+                    "INSERT INTO messages (conversation_id, sender_user_id, message_text) VALUES (?, ?, ?)",
+                    [conversationId, userId, messageText]
+                );
+                messageId = insert.insertId;
+                await connection.execute(
+                    "UPDATE conversations SET last_message_at = CURRENT_TIMESTAMP WHERE conversation_id = ?",
+                    [conversationId]
+                );
+                await connection.commit();
+            } catch (error) {
+                await connection.rollback();
+                throw error;
+            } finally {
+                connection.release();
+            }
+
+            const [saved] = await db.execute(
+                "SELECT m.message_id, m.conversation_id, m.sender_user_id, m.message_text, " +
+                "m.created_at, u.full_name AS sender_name FROM messages m " +
+                "JOIN users u ON u.user_id = m.sender_user_id WHERE m.message_id = ?",
+                [messageId]
+            );
+            io.to("conversation:" + conversationId).emit("message:new", saved[0]);
+            reply({ ok: true, messageId });
+        } catch (error) {
+            console.error("Chat message error:", error);
+            reply({ ok: false, error: "Message could not be saved. Please try again." });
+        }
+    });
+
+    socket.on("conversation:read", async (rawId) => {
+        const conversationId = Number(rawId);
+        if (conversationId !== joinedConversationId) return;
+        try {
+            await db.execute(
+                "UPDATE messages SET read_at = CURRENT_TIMESTAMP " +
+                "WHERE conversation_id = ? AND sender_user_id <> ? AND read_at IS NULL",
+                [conversationId, userId]
+            );
+        } catch (error) {
+            console.error("Chat read receipt error:", error);
+        }
+    });
+});
+
+server.listen(PORT, () => {
     console.log(`CampusLoop server running at http://localhost:${PORT}`);
 });
