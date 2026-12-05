@@ -55,38 +55,82 @@
 
 .search-panel {
     display: grid;
-    grid-template-columns: 1fr 210px auto;
-    gap: 10px;
-    padding: 12px;
+    grid-template-columns: minmax(0, 1fr) 250px 132px;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
     background: #FFFFFF;
     border: 1px solid #E3E6E9;
-    border-radius: 7px;
-    box-shadow: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(23, 40, 61, 0.04);
 }
 
 .search-field {
-    min-height: 42px;
-    border: 1px solid #E3E6E9;
-    border-radius: 5px;
+    min-width: 0;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 15px;
+    border: 1px solid #D5DCE4;
+    border-radius: 9px;
     background: #FFFFFF;
 }
 
-.search-field span {
-    font-size: 19px;
+.search-field:focus-within {
+    border-color: #203650;
+    box-shadow: 0 0 0 3px rgba(32, 54, 80, 0.08);
 }
 
-.search-field input {
+.search-field span {
+    flex: 0 0 auto;
+    color: #737B85;
+    font-size: 23px;
+    line-height: 1;
+}
+
+.search-field input,
+.search-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+    width: 100%;
     min-width: 0;
-    font-size: 13px;
+    min-height: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    box-shadow: none;
+    color: #252A31;
+    background: transparent;
+    font-size: 15px;
+}
+
+.search-field input::placeholder {
+    color: #8A929C;
+}
+
+.select-field {
+    display: block;
+    min-width: 0;
 }
 
 .select-field select {
     width: 100%;
-    min-height: 42px;
-    border: 1px solid #E3E6E9;
-    border-radius: 5px;
-    color: #424B55;
-    font-size: 13px;
+    min-height: 50px;
+    padding: 0 38px 0 14px;
+    border: 1px solid #D5DCE4;
+    border-radius: 9px;
+    color: #343D48;
+    background-color: #FFFFFF;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.search-panel > .btn {
+    min-height: 50px;
+    width: 100%;
+    padding: 0 20px;
+    border-radius: 9px;
+    font-size: 15px;
 }
 
 /* Main marketplace layout */
@@ -111,12 +155,12 @@
 
 .filter-title h2 {
     color: #203650;
-    font-size: 16px;
+    font-size: 18px;
 }
 
 .filter-title a {
     color: #D98245;
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .filter-group {
@@ -127,13 +171,13 @@
 .filter-group h3 {
     margin-bottom: 11px;
     color: #252A31;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .filter-group label {
     margin: 10px 0;
     color: #626B75;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .filter-group input {
@@ -153,19 +197,19 @@
 
 .listing-toolbar p {
     color: #203650;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .listing-toolbar label {
     color: #737B85;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .listing-toolbar select {
     border: 1px solid #E3E6E9;
     border-radius: 5px;
     color: #424B55;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 /* Product cards */
@@ -232,8 +276,8 @@
 .product-info h3 {
     margin: 6px 0 12px;
     color: #252A31;
-    font-size: 14px;
-    line-height: 1.4;
+    font-size: 15px;
+    line-height: 1.45;
 }
 
 .product-info h3 a {
@@ -310,7 +354,13 @@
     }
 
     .search-panel {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .search-panel > .btn {
+        min-height: 48px;
     }
 
     .market-layout {
