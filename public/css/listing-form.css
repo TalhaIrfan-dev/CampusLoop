@@ -72,20 +72,6 @@
     padding-top: 5px;
 }
 
-.add-listing-page .btn-primary {
-    background: #203650;
-    box-shadow: none;
-}
-
-.add-listing-page .btn-primary:hover {
-    background: #17283D;
-}
-
-.add-listing-page .btn-outline {
-    color: #203650;
-    border-color: #D7DCE1;
-}
-
 @media (max-width: 680px) {
     .add-listing-page .listing-form {
         padding: 19px;
