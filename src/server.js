@@ -129,12 +129,14 @@ function validateListingInput(body) {
     const condition = body.condition;
     const description = (body.description || "").trim();
     const listingType = body.listingType;
+    const wantedItemDescription = String(body.wantedItemDescription || "").trim();
 
     if (!title || !category || !condition || !description || !listingType) {
         return { error: "Please complete all required fields." };
     }
     if (title.length > 150) return { error: "Item title must be 150 characters or fewer." };
     if (description.length > 2000) return { error: "Description must be 2000 characters or fewer." };
+    if (wantedItemDescription.length > 2000) return { error: "Wanted-item description must be 2000 characters or fewer." };
     if (!allowedCategories.includes(category)) return { error: "Invalid item category." };
     if (!allowedConditions.includes(condition)) return { error: "Invalid item condition." };
     if (!allowedListingTypes.includes(listingType)) return { error: "Invalid listing type." };
@@ -217,7 +219,7 @@ app.get("/marketplace", async (req, res) => {
             SELECT
                 l.listing_id, l.title, l.category, l.\`condition\`,
                 l.description, l.listing_type, l.price, l.weight_kg,
-                l.item_size, l.is_fragile, l.image_path, l.status, l.created_at,
+                l.item_size, l.is_fragile, l.image_path, l.wanted_item_description, l.wanted_item_image_path, l.status, l.created_at,
                 u.full_name AS seller_name, u.department AS seller_department
             FROM listings l
             INNER JOIN users u ON u.user_id = l.user_id
@@ -351,15 +353,18 @@ app.get("/dashboard", requireAuth, async (req, res) => {
 // Add listing
 app.get("/add-listing", requireAuth, (req, res) => res.render("pages/add-listing"));
 
-app.post("/add-listing", requireAuth, upload.single("itemImage"), async (req, res) => {
+app.post("/add-listing", requireAuth, upload.fields([{ name: "itemImage", maxCount: 1 }, { name: "wantedItemImage", maxCount: 1 }]), async (req, res) => {
     const validation = validateListingInput(req.body);
     if (validation.error) {
-        removeUploadedFile(req.file);
+        (req.files?.itemImage || []).concat(req.files?.wantedItemImage || []).forEach(removeUploadedFile);
         return res.status(400).send(validation.error);
     }
 
     const v = validation.values;
-    const imagePath = req.file ? `/uploads/listings/${req.file.filename}` : null;
+    const itemImageFile = req.files?.itemImage?.[0];
+    const wantedImageFile = req.files?.wantedItemImage?.[0];
+    const imagePath = itemImageFile ? `/uploads/listings/${itemImageFile.filename}` : null;
+    const wantedImagePath = v.listingType === "exchange" && wantedImageFile ? `/uploads/listings/${wantedImageFile.filename}` : null;
 
     try {
         await db.execute(
@@ -376,7 +381,7 @@ app.post("/add-listing", requireAuth, upload.single("itemImage"), async (req, re
         return res.redirect("/marketplace?listing=created");
     } catch (error) {
         console.error("Create listing error:", error);
-        removeUploadedFile(req.file);
+        (req.files?.itemImage || []).concat(req.files?.wantedItemImage || []).forEach(removeUploadedFile);
         return res.status(500).send("Something went wrong while publishing your listing.");
     }
 });
@@ -420,7 +425,7 @@ app.get("/my-listings/:id/edit", requireAuth, async (req, res) => {
 });
 
 // Update only a listing owned by the current student.
-app.post("/my-listings/:id/edit", requireAuth, upload.single("itemImage"), async (req, res) => {
+app.post("/my-listings/:id/edit", requireAuth, upload.fields([{ name: "itemImage", maxCount: 1 }, { name: "wantedItemImage", maxCount: 1 }]), async (req, res) => {
     const listingId = Number(req.params.id);
     if (!Number.isSafeInteger(listingId) || listingId <= 0) {
         removeUploadedFile(req.file);
@@ -429,47 +434,51 @@ app.post("/my-listings/:id/edit", requireAuth, upload.single("itemImage"), async
 
     const validation = validateListingInput(req.body);
     if (validation.error) {
-        removeUploadedFile(req.file);
+        (req.files?.itemImage || []).concat(req.files?.wantedItemImage || []).forEach(removeUploadedFile);
         return res.status(400).send(validation.error);
     }
 
     try {
         const [existingRows] = await db.execute(
-            "SELECT image_path, status FROM listings WHERE listing_id = ? AND user_id = ?",
+            "SELECT image_path, wanted_item_image_path, status FROM listings WHERE listing_id = ? AND user_id = ?",
             [listingId, req.session.user.userId]
         );
         if (existingRows.length === 0) {
-            removeUploadedFile(req.file);
+            (req.files?.itemImage || []).concat(req.files?.wantedItemImage || []).forEach(removeUploadedFile);
             return res.status(404).send("Listing not found.");
         }
         if (existingRows[0].status !== "active") {
-            removeUploadedFile(req.file);
+            (req.files?.itemImage || []).concat(req.files?.wantedItemImage || []).forEach(removeUploadedFile);
             return res.status(409).send("Only active listings can be edited.");
         }
 
         const v = validation.values;
-        const imagePath = req.file
-            ? `/uploads/listings/${req.file.filename}`
-            : existingRows[0].image_path;
+        const itemImageFile = req.files?.itemImage?.[0];
+        const wantedImageFile = req.files?.wantedItemImage?.[0];
+        const imagePath = itemImageFile ? `/uploads/listings/${itemImageFile.filename}` : existingRows[0].image_path;
+        const wantedImagePath = v.listingType !== "exchange" ? null :
+            wantedImageFile ? `/uploads/listings/${wantedImageFile.filename}` : existingRows[0].wanted_item_image_path;
 
         await db.execute(
             `UPDATE listings
              SET title = ?, category = ?, \`condition\` = ?, description = ?,
                  listing_type = ?, price = ?, weight_kg = ?, item_size = ?,
-                 is_fragile = ?, image_path = ?
+                 is_fragile = ?, image_path = ?, wanted_item_description = ?, wanted_item_image_path = ?
              WHERE listing_id = ? AND user_id = ?`,
             [
                 v.title, v.category, v.condition, v.description, v.listingType,
                 v.itemPrice, v.itemWeight, v.itemSize, v.fragile, imagePath,
+                v.listingType === "exchange" ? (v.wantedItemDescription || null) : null, wantedImagePath,
                 listingId, req.session.user.userId
             ]
         );
 
-        if (req.file) removeListingImage(existingRows[0].image_path);
+        if (itemImageFile) removeListingImage(existingRows[0].image_path);
+        if (wantedImageFile || v.listingType !== "exchange") removeListingImage(existingRows[0].wanted_item_image_path);
         return res.redirect("/my-listings?updated=1");
     } catch (error) {
         console.error("Update listing error:", error);
-        removeUploadedFile(req.file);
+        (req.files?.itemImage || []).concat(req.files?.wantedItemImage || []).forEach(removeUploadedFile);
         return res.status(500).send("Unable to update this listing.");
     }
 });
@@ -518,6 +527,7 @@ app.use((error, req, res, next) => {
 
 
 const io = new Server(server);
+app.set("io", io);
 
 io.use((socket, next) => {
     sessionMiddleware(socket.request, {}, (error) => {
