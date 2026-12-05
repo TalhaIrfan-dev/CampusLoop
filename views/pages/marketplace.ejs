@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marketplace | CampusLoop</title>
-    <link rel="stylesheet" href="/css/base.css">
-    <link rel="stylesheet" href="/css/navbar.css">
-    <link rel="stylesheet" href="/css/marketplace.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <%- include('../partials/navbar', {
@@ -36,7 +34,7 @@
         <% } %>
 
         <form class="marketplace-form" action="/marketplace" method="GET">
-            <div class="search-panel marketplace-search-panel">
+            <div class="search-panel">
                 <label class="search-field">
                     <span aria-hidden="true">⌕</span>
                     <input type="search" name="search"
@@ -46,8 +44,9 @@
                 </label>
 
                 <label class="select-field">
-                    <select name="category" aria-label="Select category">
-                        <option value="">Select category</option>
+                    <span class="sr-only">Category</span>
+                    <select name="category">
+                        <option value="">All categories</option>
                         <% ['Books', 'Electronics', 'Study supplies', 'Hostel & home', 'Other'].forEach(category => { %>
                             <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>>
                                 <%= category %>
