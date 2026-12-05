@@ -13,6 +13,9 @@
 
             <% if (isLoggedIn) { %>
                 <a class="<%= activePage === 'dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
+                <a class="<%= activePage === 'requests' ? 'active' : '' %>" href="/requests">Requests</a>
+                <a class="<%= activePage === 'offers' ? 'active' : '' %>" href="/offers/incoming">Offers</a>
+                <a class="<%= activePage === 'transactions' ? 'active' : '' %>" href="/transactions">Transactions</a>
             <% } %>
         </nav>
 
