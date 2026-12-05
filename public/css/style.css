@@ -2318,3 +2318,31 @@ body {
     width: min(100% - 32px, 520px);
   }
 }
+
+
+/* Keep marketplace filter actions at the far end of each row on smaller screens */
+@media (max-width: 1050px) {
+  .market-layout > .filter-panel {
+    align-items: stretch;
+  }
+  .market-layout .filter-row {
+    width: 100%;
+  }
+  .market-layout .filter-action {
+    margin-left: auto;
+  }
+}
+@media (max-width: 760px) {
+  .market-layout .filter-row {
+    flex-wrap: wrap;
+  }
+  .market-layout .filter-group {
+    flex: 1 1 100%;
+  }
+  .market-layout .filter-group h3 {
+    width: auto;
+  }
+  .market-layout .filter-action {
+    margin-left: auto;
+  }
+}
