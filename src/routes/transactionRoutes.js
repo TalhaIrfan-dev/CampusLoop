@@ -51,6 +51,33 @@ router.get("/:id", asyncHandler(async (req, res) => {
     });
 }));
 
+router.post("/:id/fulfillment", asyncHandler(async (req, res) => {
+    const transactionId = positiveId(req.params.id);
+    if (!transactionId) return res.status(404).send("Transaction not found.");
+    const method = req.body.fulfillmentMethod;
+    if (!["pickup", "delivery"].includes(method)) {
+        return res.status(400).send("Choose pickup or delivery.");
+    }
+    const [rows] = await db.execute(
+        "SELECT buyer_user_id, seller_user_id, status FROM transactions WHERE transaction_id = ?",
+        [transactionId]
+    );
+    if (!rows.length) return res.status(404).send("Transaction not found.");
+    const transaction = rows[0];
+    const userId = Number(req.session.user.userId);
+    if (userId !== Number(transaction.buyer_user_id) && userId !== Number(transaction.seller_user_id)) {
+        return res.status(403).send("You cannot update this transaction.");
+    }
+    if (!["pending", "in_progress"].includes(transaction.status)) {
+        return res.status(409).send("Fulfillment can no longer be changed.");
+    }
+    await db.execute(
+        "UPDATE transactions SET fulfillment_method = ? WHERE transaction_id = ?",
+        [method, transactionId]
+    );
+    res.redirect("/transactions/" + transactionId);
+}));
+
 router.post("/:id/status", asyncHandler(async (req, res) => {
     const transactionId = positiveId(req.params.id);
     if (!transactionId) return res.status(404).send("Transaction not found.");
