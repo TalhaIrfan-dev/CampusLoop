@@ -12,7 +12,7 @@ const { randomUUID } = require("crypto");
 const signupRouter = require("./signup");
 const loginRouter = require("./login");
 const db = require("./config/db");
-const { sendChatNotification } = require("./services/emailService");
+const { sendChatNotificationToOtherParticipant } = require("./services/emailService");
 const requestRouter = require("./routes/requestRoutes");
 const offerRouter = require("./routes/offerRoutes");
 const transactionRouter = require("./routes/transactionRoutes");
@@ -616,22 +616,7 @@ io.on("connection", (socket) => {
                 [messageId]
             );
             io.to("conversation:" + conversationId).emit("message:new", saved[0]);
-            const [recipients] = await db.execute(
-                "SELECT recipient.full_name AS recipient_name, recipient.email AS recipient_email, " +
-                "sender.full_name AS sender_name, t.item_title_snapshot " +
-                "FROM conversations c JOIN transactions t ON t.transaction_id = c.transaction_id " +
-                "JOIN users sender ON sender.user_id = ? " +
-                "JOIN users recipient ON recipient.user_id = CASE WHEN t.buyer_user_id = ? THEN t.seller_user_id ELSE t.buyer_user_id END " +
-                "WHERE c.conversation_id = ? AND (t.buyer_user_id = ? OR t.seller_user_id = ?)",
-                [userId, userId, conversationId, userId, userId]
-            );
-            if (recipients.length) void sendChatNotification({
-                to: recipients[0].recipient_email,
-                recipientName: recipients[0].recipient_name,
-                senderName: recipients[0].sender_name,
-                itemTitle: recipients[0].item_title_snapshot,
-                messageType: "text"
-            });
+            void sendChatNotificationToOtherParticipant({ conversationId, senderId: userId, messageType: "text" });
             reply({ ok: true, messageId });
         } catch (error) {
             console.error("Chat message error:", error);
