@@ -12,29 +12,9 @@
 
 <body class="account-page">
 
-    <div class="account-shell">
+    <%- include('../partials/navbar', { activePage: 'marketplace', showLogin: false, showSignup: false, showCreateListing: true }) %>
 
-        <aside class="account-sidebar">
-            <a href="/marketplace" class="account-brand">Campus<span>Loop</span></a>
-
-            <p class="sidebar-label">MENU</p>
-
-            <nav class="account-nav">
-                <a href="/dashboard">Dashboard</a>
-                <a href="/marketplace">Marketplace</a>
-                <a href="/my-listings">My Listings</a>
-                <a href="/add-listing" class="active">Create Listing</a>
-            </nav>
-
-            <div class="sidebar-bottom">
-                <a href="/marketplace">Back to Marketplace</a>
-                <form action="/auth/logout" method="POST">
-                    <button type="submit">Log out</button>
-                </form>
-            </div>
-        </aside>
-
-        <main class="account-main add-listing-page">
+    <main class="container account-main add-listing-page">
 
             <header class="account-topbar">
                 <div>
@@ -196,8 +176,7 @@
 
             </form>
 
-        </main>
-    </div>
+    </main>
 
 </body>
 </html>
