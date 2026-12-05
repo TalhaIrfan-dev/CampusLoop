@@ -19,7 +19,6 @@ function amount(value) {
     const number = Number(value);
     return Number.isFinite(number) && number >= 0 && number <= 99999999.99 ? number : undefined;
 }
-// Submit an offer on a sell, exchange, or donation listing.
 router.post("/listings/:id/offers", requireAuth, asyncHandler(async (req, res) => {
     const listingId = id(req.params.id);
     if (!listingId) return res.status(404).send("Listing not found.");
@@ -41,9 +40,7 @@ router.post("/listings/:id/offers", requireAuth, asyncHandler(async (req, res) =
     const message = String(req.body.message || "").trim().slice(0, 2000);
 
     if (proposedAmount === undefined) return res.status(400).send("Enter a valid amount.");
-    if (listing.listing_type === "sell" && proposedAmount === null) {
-        return res.status(400).send("Enter your proposed purchase amount.");
-    }
+    if (listing.listing_type === "sell" && proposedAmount === null) return res.status(400).send("Enter your proposed purchase amount.");
     if (listing.listing_type === "exchange" && !offeredListingId &&
         (!offeredItemTitle || offeredItemTitle.length > 150 || !offeredItemDescription || offeredItemDescription.length > 2000)) {
         return res.status(400).send("Select one of your listings or describe the item you want to exchange.");
@@ -60,25 +57,21 @@ router.post("/listings/:id/offers", requireAuth, asyncHandler(async (req, res) =
     }
 
     await db.execute(
-        "INSERT INTO offers (listing_id, buyer_user_id, proposed_amount, offered_listing_id, offered_item_title, offered_item_description, message) " +
-        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-        [listingId, buyerId,
-         listing.listing_type === "sell" ? proposedAmount : null,
-         listing.listing_type === "exchange" ? offeredListingId : null,
-         listing.listing_type === "exchange" && !offeredListingId ? offeredItemTitle : null,
-         listing.listing_type === "exchange" && !offeredListingId ? offeredItemDescription : null,
-         message || null]
+        "INSERT INTO offers (listing_id, buyer_user_id, proposed_amount, offered_listing_id, offered_item_title, offered_item_description, message) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [listingId, buyerId, listing.listing_type === "sell" ? proposedAmount : null,
+            listing.listing_type === "exchange" ? offeredListingId : null,
+            listing.listing_type === "exchange" && !offeredListingId ? offeredItemTitle : null,
+            listing.listing_type === "exchange" && !offeredListingId ? offeredItemDescription : null,
+            message || null]
     );
     res.redirect("/offers/sent?submitted=1");
 }));
 
 router.get("/offers/incoming", requireAuth, asyncHandler(async (req, res) => {
     const [offers] = await db.execute(
-        "SELECT o.*, l.title AS listing_title, l.listing_type, l.price, " +
-        "u.full_name AS buyer_name, ol.title AS offered_listing_title " +
+        "SELECT o.*, l.title AS listing_title, l.listing_type, l.price, u.full_name AS buyer_name, ol.title AS offered_listing_title " +
         "FROM offers o JOIN listings l ON l.listing_id = o.listing_id " +
-        "JOIN users u ON u.user_id = o.buyer_user_id " +
-        "LEFT JOIN listings ol ON ol.listing_id = o.offered_listing_id " +
+        "JOIN users u ON u.user_id = o.buyer_user_id LEFT JOIN listings ol ON ol.listing_id = o.offered_listing_id " +
         "WHERE l.user_id = ? ORDER BY o.created_at DESC",
         [req.session.user.userId]
     );
@@ -87,11 +80,9 @@ router.get("/offers/incoming", requireAuth, asyncHandler(async (req, res) => {
 
 router.get("/offers/sent", requireAuth, asyncHandler(async (req, res) => {
     const [offers] = await db.execute(
-        "SELECT o.*, l.title AS listing_title, l.listing_type, " +
-        "u.full_name AS seller_name, ol.title AS offered_listing_title " +
+        "SELECT o.*, l.title AS listing_title, l.listing_type, u.full_name AS seller_name, ol.title AS offered_listing_title " +
         "FROM offers o JOIN listings l ON l.listing_id = o.listing_id " +
-        "JOIN users u ON u.user_id = l.user_id " +
-        "LEFT JOIN listings ol ON ol.listing_id = o.offered_listing_id " +
+        "JOIN users u ON u.user_id = l.user_id LEFT JOIN listings ol ON ol.listing_id = o.offered_listing_id " +
         "WHERE o.buyer_user_id = ? ORDER BY o.created_at DESC",
         [req.session.user.userId]
     );
@@ -101,7 +92,10 @@ router.get("/offers/sent", requireAuth, asyncHandler(async (req, res) => {
 router.post("/offers/:id/accept", requireAuth, asyncHandler(async (req, res) => {
     const offerId = id(req.params.id);
     if (!offerId) return res.status(404).send("Offer not found.");
-    const transactionId = await transactionService.acceptOffer(offerId, req.session.user.userId);
+    const transactionId = await transactionService.acceptOffer(
+        offerId, req.session.user.userId,
+        { method: req.body.contactMethod, value: req.body.contactValue }
+    );
     res.redirect("/transactions/" + transactionId);
 }));
 
@@ -109,19 +103,13 @@ router.post("/offers/:id/reject", requireAuth, asyncHandler(async (req, res) => 
     const offerId = id(req.params.id);
     if (!offerId) return res.status(404).send("Offer not found.");
     const [rows] = await db.execute(
-        "SELECT l.user_id AS seller_user_id, o.status FROM offers o " +
-        "JOIN listings l ON l.listing_id = o.listing_id WHERE o.offer_id = ?",
+        "SELECT l.user_id AS seller_user_id, o.status FROM offers o JOIN listings l ON l.listing_id = o.listing_id WHERE o.offer_id = ?",
         [offerId]
     );
     if (!rows.length) return res.status(404).send("Offer not found.");
-    if (Number(rows[0].seller_user_id) !== Number(req.session.user.userId)) {
-        return res.status(403).send("Only the listing owner can reject this offer.");
-    }
+    if (Number(rows[0].seller_user_id) !== Number(req.session.user.userId)) return res.status(403).send("Only the listing owner can reject this offer.");
     if (rows[0].status !== "pending") return res.status(409).send("This offer has already been decided.");
-    const [result] = await db.execute(
-        "UPDATE offers SET status = 'rejected' WHERE offer_id = ? AND status = 'pending'",
-        [offerId]
-    );
+    const [result] = await db.execute("UPDATE offers SET status = 'rejected' WHERE offer_id = ? AND status = 'pending'", [offerId]);
     if (!result.affectedRows) return res.status(409).send("This offer has already been decided.");
     res.redirect("/offers/incoming");
 }));
