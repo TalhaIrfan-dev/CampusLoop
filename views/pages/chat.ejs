@@ -10,12 +10,15 @@
 <section class="content-panel" id="chat-messages" style="max-height:520px;overflow-y:auto">
 <% messages.forEach(message => { %><article class="activity-row" data-message-id="<%= message.message_id %>"><div class="activity-text">
 <strong><%= Number(message.sender_user_id) === currentUserId ? 'You' : message.sender_name %></strong>
-<p><%= message.message_text %></p><small><%= new Date(message.created_at).toLocaleString('en-PK') %></small>
+<% if (message.message_type === 'image') { %><a href="<%= message.image_url %>" target="_blank" rel="noopener"><img class="chat-image" src="<%= message.image_url %>" alt="Shared image" loading="lazy"></a><% } else { %><p><%= message.message_text %></p><% } %><small><%= new Date(message.created_at).toLocaleString('en-PK') %></small>
 </div></article><% }) %>
 </section>
 <form id="chat-form" class="content-panel" style="margin-top:16px">
 <div class="form-group"><label for="chat-message">Message</label><textarea id="chat-message" maxlength="2000" rows="3" required placeholder="Write a message…"></textarea></div>
 <button class="btn btn-primary" type="submit">Send message</button>
+    <div class="form-group"><label for="chat-image">Attach an image (JPG, PNG, WEBP · max 5 MB)</label><input id="chat-image" type="file" accept="image/jpeg,image/png,image/webp"></div>
+    <div id="chat-image-preview" hidden><img id="chat-image-preview-img" alt="Image preview" class="chat-image"><button type="button" id="chat-image-clear" class="btn btn-outline">Remove image</button></div>
+    <p id="chat-upload-error" role="alert"></p>
 </form>
 </main>
 <%- include('../partials/footer', { showTagline: false }) %>
