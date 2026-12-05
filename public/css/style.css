@@ -1686,13 +1686,54 @@ button, a, input, select {
 .dynamic-detail-image { overflow: hidden; background: #fff; border: 1px solid var(--line); }
 .dynamic-detail-image img { max-height: 520px; padding: 20px; }
 .listing-image-placeholder {
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
     width: 100%;
     height: 100%;
-    color: #7ca58a;
-    font-size: 72px;
-    background: linear-gradient(135deg, #edf5ed, #f8faf6);
+    min-height: 150px;
+    color: #526b85;
+    background: linear-gradient(145deg, #f1f5fa 0%, #e7eef6 100%);
+}
+.placeholder-camera {
+    position: relative;
+    display: block;
+    width: 54px;
+    height: 40px;
+    border: 2px solid #496783;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .7);
+}
+.placeholder-camera::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 10px;
+    width: 18px;
+    height: 7px;
+    border: 2px solid #496783;
+    border-bottom: 0;
+    border-radius: 5px 5px 0 0;
+    background: #e7eef6;
+}
+.placeholder-camera::after {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 17px;
+    width: 13px;
+    height: 13px;
+    border: 2px solid #496783;
+    border-radius: 50%;
+    background: #dce6f1;
+}
+.placeholder-label {
+    color: #526b85;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .2px;
 }
 .market-empty-state {
     padding: 55px 25px;
