@@ -29,7 +29,7 @@ router.get("/", asyncHandler(async (req, res) => {
     const search = String(req.query.search || "").trim().slice(0, 100);
     const category = CATEGORIES.includes(req.query.category) ? req.query.category : "";
     const params = [];
-    let sql = "SELECT l.listing_id, l.title, l.category, l.condition, l.description, " +
+    let sql = "SELECT l.listing_id, l.title, l.category, l.`condition`, l.description, " +
         "l.request_budget, l.created_at, u.full_name AS requester_name, u.department " +
         "FROM listings l JOIN users u ON u.user_id = l.user_id " +
         "WHERE l.listing_type = 'request' AND l.status = 'active'";
@@ -44,7 +44,7 @@ router.get("/", asyncHandler(async (req, res) => {
     }
     sql += " ORDER BY l.created_at DESC";
     const [requests] = await db.execute(sql, params);
-    res.render("pages/requests", { requests, search, category });
+    res.render("pages/requests", { requests, search, category, created: req.query.created === "1" });
 }));
 
 router.get("/new", (req, res) => res.render("pages/add-request", {
@@ -65,7 +65,7 @@ router.post("/", asyncHandler(async (req, res) => {
         return res.status(400).send("Please provide valid request details. Budget is optional and cannot be negative.");
     }
     await db.execute(
-        "INSERT INTO listings (user_id, title, category, condition, description, listing_type, request_budget) " +
+        "INSERT INTO listings (user_id, title, category, `condition`, description, listing_type, request_budget) " +
         "VALUES (?, ?, ?, ?, ?, 'request', ?)",
         [req.session.user.userId, title, category, condition, description, budget]
     );
