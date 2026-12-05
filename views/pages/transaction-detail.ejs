@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transaction #<%= transaction.transaction_id %> | CampusLoop</title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/navbar', { activePage: 'transactions', showLogin: false, showSignup: false, showCreateListing: true }) %>
+<main class="container page-main"><div class="breadcrumb"><a href="/transactions">My transactions</a> / Transaction #<%= transaction.transaction_id %></div>
+<div class="page-heading"><div><span class="eyebrow"><%= transaction.transaction_type %> · Transaction</span><h1><%= transaction.item_title_snapshot %></h1><p>Transaction #<%= transaction.transaction_id %></p></div>
+<span class="listing-status status-<%= transaction.status %>"><%= transaction.status %></span></div>
+<section class="content-panel"><h2>Participants and agreement</h2>
+<p><strong>Buyer / requester:</strong> <%= transaction.buyer_name %></p><p><strong>Seller / responder:</strong> <%= transaction.seller_name %></p>
+<p><strong>Type:</strong> <%= transaction.transaction_type %></p>
+<p><strong>Agreed amount:</strong> <%= transaction.agreed_amount === null ? 'Not applicable' : 'PKR ' + Number(transaction.agreed_amount).toLocaleString('en-PK') %></p>
+<p><strong>Fulfillment:</strong> <%= transaction.fulfillment_method %></p>
+</section>
+<% if (transaction.status === 'pending' || transaction.status === 'in_progress') { %>
+<section class="content-panel" style="margin-top:24px"><h2>Update transaction</h2>
+<% if (transaction.status === 'pending') { %><form method="POST" action="/transactions/<%= transaction.transaction_id %>/status"><input type="hidden" name="status" value="in_progress"><button class="btn btn-primary" type="submit">Mark as in progress</button></form><% } %>
+<% if (isBuyer && transaction.status === 'in_progress') { %><form method="POST" action="/transactions/<%= transaction.transaction_id %>/status"><input type="hidden" name="status" value="completed"><button class="btn btn-primary" type="submit">Confirm completion</button></form><% } %>
+<form method="POST" action="/transactions/<%= transaction.transaction_id %>/status" style="margin-top:12px"><input type="hidden" name="status" value="cancelled"><div class="form-group"><label for="cancel-note">Cancellation note (optional)</label><input id="cancel-note" name="note" maxlength="500"></div><button class="btn btn-outline" type="submit">Cancel transaction</button></form>
+</section><% } %>
+<section class="content-panel" style="margin-top:24px"><h2>Status history</h2>
+<% if (history.length) { %><% history.forEach(entry => { %><div class="activity-row"><div class="activity-text">
+<strong><%= entry.old_status ? entry.old_status + ' → ' : '' %><%= entry.new_status %></strong>
+<small>By <%= entry.changed_by_name %> · <%= new Date(entry.created_at).toLocaleString('en-PK') %></small>
+<% if (entry.note) { %><small><%= entry.note %></small><% } %></div></div><% }) %>
+<% } else { %><p>No status history available.</p><% } %></section>
+</main><%- include('../partials/footer', { showTagline: false }) %></body></html>
