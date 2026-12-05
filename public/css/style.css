@@ -2078,3 +2078,74 @@ body {
     padding: 26px 22px;
   }
 }
+
+
+
+/* Blue navigation with a clear active-page state */
+.site-header {
+  background: #163a5f;
+  border-right-color: #244d73;
+  color: #ffffff;
+}
+.site-header .brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 10px;
+  border-radius: 12px;
+  background: #ffffff;
+}
+.site-header .brand img {
+  display: block;
+  width: 190px;
+  max-width: 100%;
+  height: auto;
+}
+.site-header .main-nav a {
+  color: #ffffff;
+  background: transparent;
+}
+.site-header .main-nav a:hover {
+  color: #ffffff;
+  background: #28547d;
+}
+.site-header .main-nav a.active {
+  position: relative;
+  color: #ffffff;
+  background: #3476ad;
+  box-shadow: inset 4px 0 0 #b9dcf7;
+}
+.site-header .nav-actions .btn-quiet,
+.site-header .nav-actions .btn-outline {
+  color: #ffffff;
+  border-color: rgba(255,255,255,.55);
+  background: transparent;
+}
+.site-header .nav-actions .btn-quiet:hover,
+.site-header .nav-actions .btn-outline:hover {
+  color: #163a5f;
+  background: #ffffff;
+}
+.site-header .nav-actions .btn-primary {
+  color: #163a5f;
+  border-color: #ffffff;
+  background: #ffffff;
+  box-shadow: none;
+}
+.site-header .nav-actions .btn-primary:hover {
+  color: #102a43;
+  background: #e8f2fb;
+}
+@media (max-width: 760px) {
+  .site-header {
+    background: #163a5f;
+    border-bottom-color: #244d73;
+  }
+  .site-header .brand {
+    padding: 7px 9px;
+  }
+  .site-header .brand img { width: 155px; }
+  .site-header .main-nav a.active {
+    box-shadow: inset 0 -3px 0 #b9dcf7;
+  }
+}
