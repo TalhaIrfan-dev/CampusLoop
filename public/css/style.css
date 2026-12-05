@@ -3229,3 +3229,51 @@ body { background: var(--page); color: var(--ink); }
   #chat-form { display: flex; flex-direction: column; align-items: stretch; padding: 15px; }
   #chat-form > button[type="submit"] { width: 100%; }
 }
+
+
+/* CampusLoop requested UI refinements */
+.site-header .nav-actions > a.btn-quiet {
+  color: #163a5f;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+.site-header .nav-actions > a.btn-quiet:hover {
+  color: #102a43;
+  background: #edf3f9;
+  border-color: #edf3f9;
+}
+
+/* Dashboard activity panels share the available width and height. */
+.dashboard-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.dashboard-columns > .content-panel {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Keep each search control clean: one border around the input, no nested shell. */
+.page-main .marketplace-form > .search-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.marketplace-form > .search-panel .search-field {
+  min-height: 46px;
+  padding: 0 15px;
+  border: 1px solid #d8e2ed;
+  border-radius: 10px;
+  background: #ffffff;
+}
+.search-field span {
+  display: none;
+}
+@media (max-width: 760px) {
+  .dashboard-columns {
+    grid-template-columns: 1fr;
+  }
+}
