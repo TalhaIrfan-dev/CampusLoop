@@ -262,7 +262,17 @@ app.get("/product-detail/:id", async (req, res) => {
             return res.status(404).send("This listing is no longer available.");
         }
 
-        res.render("pages/product-detail", { listing });
+        let myListings = [];
+        if (req.session.user && Number(req.session.user.userId) !== Number(listing.user_id)) {
+            const [ownedListings] = await db.execute(
+                "SELECT listing_id, title FROM listings WHERE user_id = ? AND status = 'active' " +
+                "AND listing_type IN ('sell', 'exchange', 'donate') ORDER BY created_at DESC",
+                [req.session.user.userId]
+            );
+            myListings = ownedListings;
+        }
+
+        res.render("pages/product-detail", { listing, myListings });
     } catch (error) {
         console.error("Product detail error:", error);
         res.status(500).send("Unable to load product details.");
