@@ -13,8 +13,6 @@ function positiveId(value) {
     const number = Number(value);
     return Number.isSafeInteger(number) && number > 0 ? number : null;
 }
-router.use(requireAuth);
-
 async function decideResponse(req, res, accept) {
     const responseId = positiveId(req.params.id);
     if (!responseId) return res.status(404).send("Request response not found.");
@@ -91,8 +89,8 @@ async function decideResponse(req, res, accept) {
     }
 }
 
-router.post("/request-responses/:id/accept", asyncHandler((req, res) => decideResponse(req, res, true)));
-router.post("/request-responses/:id/reject", asyncHandler((req, res) => decideResponse(req, res, false)));
+router.post("/request-responses/:id/accept", requireAuth, asyncHandler((req, res) => decideResponse(req, res, true)));
+router.post("/request-responses/:id/reject", requireAuth, asyncHandler((req, res) => decideResponse(req, res, false)));
 
 router.use((error, req, res, next) => {
     console.error("Request response error:", error);
