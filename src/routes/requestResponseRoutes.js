@@ -19,6 +19,16 @@ async function decideResponse(req, res, accept) {
     const connection = await db.getConnection();
     try {
         await connection.beginTransaction();
+        // Lock the request listing first to serialize decisions for its responses.
+        const [referenceRows] = await connection.execute(
+            "SELECT request_listing_id FROM request_responses WHERE response_id = ?",
+            [responseId]
+        );
+        if (!referenceRows.length) throw Object.assign(new Error("Request response not found."), { status: 404 });
+        await connection.execute(
+            "SELECT listing_id FROM listings WHERE listing_id = ? FOR UPDATE",
+            [referenceRows[0].request_listing_id]
+        );
         const [rows] = await connection.execute(
             "SELECT rr.*, r.user_id AS requester_user_id, r.title AS request_title, " +
             "r.status AS request_status, r.listing_id AS request_id " +
