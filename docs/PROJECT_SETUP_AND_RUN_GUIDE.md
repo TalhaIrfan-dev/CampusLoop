@@ -67,7 +67,9 @@ This installs the packages listed in `package.json`. The `node_modules` folder i
 
 4. Execute the complete SQL script.
 
-The script creates the `campusloop_db` database and the tables currently defined in the project schema, including `users` and `listings`.
+The script creates the `campusloop_db` database and all current application tables, including `users`, `listings`, `offers`, `request_responses`, `transactions`, and `transaction_status_history`.
+
+**If you already have a CampusLoop database with student accounts and listings:** do not execute the full schema over your existing data. Back up the database and apply `database/migrations/001_offers_requests_transactions.sql` once instead. The migration adds the request budget and reserved listing status, then creates the offer and transaction tables.
 
 > If your MySQL server uses a port other than `3306` (for example, `3307`), use that port in the environment configuration in the next step.
 
@@ -134,6 +136,10 @@ Available pages include:
 - Sign Up: `http://localhost:3000/signup`
 - Login: `http://localhost:3000/login`
 - Marketplace: `http://localhost:3000/marketplace`
+- Item requests: `http://localhost:3000/requests` (login required)
+- Incoming offers: `http://localhost:3000/offers/incoming` (login required)
+- Sent offers: `http://localhost:3000/offers/sent` (login required)
+- Transactions: `http://localhost:3000/transactions` (login required)
 
 Register a student account through the Sign Up page, then log in to access protected features such as the dashboard and listing management.
 
@@ -177,7 +183,11 @@ There is no need to install these libraries individually.
 
 ## 12. Project Entry Points and Important Files
 
-- `src/server.js` – Main Express application and route definitions.
+- `src/server.js` – Main Express application and route mounting.
+- `src/routes/requestRoutes.js` – Item request creation, browsing, and responses.
+- `src/routes/requestResponseRoutes.js` – Accept/reject request responses and create transactions.
+- `src/routes/offerRoutes.js` – Offer submission, incoming/sent offers, and offer decisions.
+- `src/routes/transactionRoutes.js` – Transaction details, fulfillment choice, status updates, and history.
 - `src/signup.js` – Student registration logic.
 - `src/login.js` – Student login logic.
 - `src/config/db.js` – MySQL connection pool configuration.
