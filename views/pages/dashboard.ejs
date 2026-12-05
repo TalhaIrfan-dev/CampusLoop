@@ -9,239 +9,297 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 
-<body>
+<body class="dashboard-body">
 
-    <%- include('../partials/navbar', {
-        activePage: 'dashboard',
-        showLogin: false,
-        showSignup: false,
-        showCreateListing: true
-    }) %>
+    <div class="dashboard-layout">
 
-    <main class="container page-main">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
 
-        <!-- Dashboard Heading -->
-        <div class="page-heading">
-            <div>
-                <span class="eyebrow">Your CampusLoop space</span>
+            <a class="dashboard-brand" href="/">
+                <img src="/assets/icons/campusloop-logo.png" alt="CampusLoop logo">
+            </a>
 
-                <h1>Student <span>dashboard.</span></h1>
+            <div class="sidebar-section">
+                <span class="sidebar-label">MENU</span>
 
-                <p>Manage your profile and keep track of your campus marketplace activity.</p>
-            </div>
-
-            <a class="btn btn-primary" href="/add-listing">+ Create listing</a>
-        </div>
-
-        <!-- Welcome Panel -->
-        <div class="welcome-panel">
-
-            <div class="avatar avatar-large">
-                <%= student.full_name.charAt(0).toUpperCase() %>
-            </div>
-
-            <div>
-                <span class="small-muted">Welcome back,</span>
-
-                <h2><%= student.full_name %></h2>
-
-                <p>
-                    <%= student.department %> · Student ID: <%= student.student_id %>
-                </p>
-            </div>
-
-            <span class="demo-chip">Student account</span>
-
-        </div>
-
-        <!-- Student Profile Information -->
-        <section class="content-panel" style="margin-top: 24px;">
-
-            <div class="panel-heading">
-                <h2>Your profile information</h2>
-            </div>
-
-            <div class="activity-row">
-                <div class="activity-text">
-                    <strong>Full name</strong>
-                    <small><%= student.full_name %></small>
-                </div>
-            </div>
-
-            <div class="activity-row">
-                <div class="activity-text">
-                    <strong>University email</strong>
-                    <small><%= student.email %></small>
-                </div>
-            </div>
-
-            <div class="activity-row">
-                <div class="activity-text">
-                    <strong>Student ID</strong>
-                    <small><%= student.student_id %></small>
-                </div>
-            </div>
-
-            <div class="activity-row">
-                <div class="activity-text">
-                    <strong>Department</strong>
-                    <small><%= student.department %></small>
-                </div>
-            </div>
-
-            <div class="activity-row">
-                <div class="activity-text">
-                    <strong>Joined CampusLoop</strong>
-                    <small>
-                        <%= new Date(student.created_at).toLocaleDateString('en-GB', {
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric'
-                        }) %>
-                    </small>
-                </div>
-            </div>
-
-        </section>
-
-        <!-- Dashboard Statistics -->
-        <div class="dashboard-stats">
-
-            <article class="dashboard-stat">
-                <span class="stat-icon">▣</span>
-                <small>Active listings</small>
-                <strong>0</strong>
-                <span class="stat-caption">Your active items</span>
-            </article>
-
-            <article class="dashboard-stat">
-                <span class="stat-icon">↔</span>
-                <small>Active offers</small>
-                <strong>0</strong>
-                <span class="stat-caption">Offers to review</span>
-            </article>
-
-            <article class="dashboard-stat">
-                <span class="stat-icon">✓</span>
-                <small>Completed</small>
-                <strong>0</strong>
-                <span class="stat-caption">Successful transactions</span>
-            </article>
-
-            <article class="dashboard-stat">
-                <span class="stat-icon">♻</span>
-                <small>Items reused</small>
-                <strong>0</strong>
-                <span class="stat-caption">Items given a new home</span>
-            </article>
-
-        </div>
-
-        <!-- Dashboard Content -->
-        <div class="dashboard-columns">
-         
-            <!-- Recent Listings -->
-            <section class="content-panel">
-
-                <div class="panel-heading">
-                    <h2>Recent listings</h2>
-
-                    <a class="text-link" href="/marketplace">
-                        Browse marketplace →
-                    </a>
-                </div>
-
-                <% if (listings.length > 0) { %>
-
-                    <% listings.forEach(listing => { %>
-
-                        <div class="activity-row">
-
-                            <% if (listing.image_path) { %>
-
-                                <img
-                                    src="<%= listing.image_path %>"
-                                    alt="<%= listing.title %>"
-                                    style="width: 65px; height: 65px; object-fit: cover; border-radius: 8px;"
-                                >
-
-                            <% } else { %>
-
-                                <div
-                                    style="width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; background: #E8F3ED; border-radius: 8px; flex-shrink: 0;"
-                                >
-                                    <span style="font-size: 24px;">📦</span>
-                                </div>
-
-                            <% } %>
-
-                            <div class="activity-text">
-
-                                <strong><%= listing.title %></strong>
-
-                                <small>
-                                    <%= listing.category %> ·
-                                    <%= listing.listing_type.charAt(0).toUpperCase() + listing.listing_type.slice(1) %>
-                                </small>
-
-                                <small>
-                                    <% if (listing.price !== null) { %>
-                                        PKR <%= Number(listing.price).toLocaleString('en-PK') %>
-                                        ·
-                                    <% } %>
-
-                                    Status: <%= listing.status %>
-                                </small>
-
-                            </div>
-
-                        </div>
-
-                    <% }) %>
-
-                <% } else { %>
-
-                    <div class="activity-row">
-                        <div class="activity-text">
-                            <strong>No listings yet</strong>
-                            <small>Your published items will appear here.</small>
-                        </div>
-                    </div>
-
-                    <a class="btn btn-primary" href="/add-listing">
-                        Create your first listing
+                <nav class="sidebar-nav">
+                    <a href="/dashboard" class="sidebar-link active" aria-current="page">
+                        <span class="sidebar-icon">▦</span>
+                        Dashboard
                     </a>
 
-                <% } %>
+                    <a href="/marketplace" class="sidebar-link">
+                        <span class="sidebar-icon">⌕</span>
+                        Marketplace
+                    </a>
+
+                    <a href="/my-listings" class="sidebar-link">
+                        <span class="sidebar-icon">▤</span>
+                        My Listings
+                    </a>
+
+                    <a href="/add-listing" class="sidebar-link">
+                        <span class="sidebar-icon">＋</span>
+                        Add Listing
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+
+                <a href="/" class="sidebar-link">
+                    <span class="sidebar-icon">⌂</span>
+                    Back to Home
+                </a>
+
+                <form action="/auth/logout" method="POST" class="sidebar-logout-form">
+                    <button type="submit" class="sidebar-link sidebar-logout">
+                        <span class="sidebar-icon">↪</span>
+                        Log out
+                    </button>
+                </form>
+
+            </div>
+
+        </aside>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard-main">
+
+            <div class="dashboard-topbar">
+                <div>
+                    <span class="dashboard-breadcrumb">CampusLoop / Dashboard</span>
+                    <h1>Dashboard</h1>
+                </div>
+
+                <a href="/add-listing" class="btn btn-primary">
+                    + Create Listing
+                </a>
+            </div>
+
+            <!-- Welcome Section -->
+            <section class="dashboard-welcome">
+
+                <div class="welcome-avatar">
+                    <%= student.full_name.charAt(0).toUpperCase() %>
+                </div>
+
+                <div class="welcome-content">
+                    <span>Welcome back,</span>
+                    <h2><%= student.full_name %></h2>
+                    <p>
+                        <%= student.department %>
+                        <span>·</span>
+                        Student ID: <%= student.student_id %>
+                    </p>
+                </div>
+
+                <span class="account-label">Student Account</span>
 
             </section>
 
+            <!-- Quick Actions -->
+            <section class="dashboard-quick-actions">
+
+                <a href="/marketplace" class="quick-action-card">
+                    <span class="quick-action-number">01</span>
+                    <div>
+                        <h3>Explore Marketplace</h3>
+                        <p>Browse items listed by other students.</p>
+                    </div>
+                    <span class="quick-action-arrow">→</span>
+                </a>
+
+                <a href="/add-listing" class="quick-action-card">
+                    <span class="quick-action-number">02</span>
+                    <div>
+                        <h3>Post an Item</h3>
+                        <p>Sell, exchange, or donate an item.</p>
+                    </div>
+                    <span class="quick-action-arrow">→</span>
+                </a>
+
+                <a href="/my-listings" class="quick-action-card">
+                    <span class="quick-action-number">03</span>
+                    <div>
+                        <h3>Manage Listings</h3>
+                        <p>View and manage your published items.</p>
+                    </div>
+                    <span class="quick-action-arrow">→</span>
+                </a>
+
+            </section>
+
+            <!-- Main Dashboard Grid -->
+            <div class="dashboard-content-grid">
+
+                <!-- Recent Listings -->
+                <section class="dashboard-panel recent-listings-panel">
+
+                    <div class="dashboard-panel-heading">
+                        <div>
+                            <h2>Recent Listings</h2>
+                            <p>Your recently published items</p>
+                        </div>
+
+                        <a href="/my-listings" class="dashboard-text-link">
+                            View all →
+                        </a>
+                    </div>
+
+                    <% if (listings.length > 0) { %>
+
+                        <div class="dashboard-listings">
+
+                            <% listings.forEach(listing => { %>
+
+                                <article class="dashboard-listing">
+
+                                    <a
+                                        href="/product-detail/<%= listing.listing_id %>"
+                                        class="dashboard-listing-image"
+                                    >
+
+                                        <% if (listing.image_path) { %>
+
+                                            <img
+                                                src="<%= listing.image_path %>"
+                                                alt="<%= listing.title %>"
+                                            >
+
+                                        <% } else { %>
+
+                                            <span>No image</span>
+
+                                        <% } %>
+
+                                    </a>
+
+                                    <div class="dashboard-listing-info">
+
+                                        <a
+                                            href="/product-detail/<%= listing.listing_id %>"
+                                            class="dashboard-listing-title"
+                                        >
+                                            <%= listing.title %>
+                                        </a>
+
+                                        <span class="dashboard-listing-category">
+                                            <%= listing.category %> ·
+                                            <%= listing.listing_type.charAt(0).toUpperCase() + listing.listing_type.slice(1) %>
+                                        </span>
+
+                                        <div class="dashboard-listing-bottom">
+
+                                            <% if (listing.price !== null) { %>
+                                                <strong>
+                                                    PKR <%= Number(listing.price).toLocaleString('en-PK') %>
+                                                </strong>
+                                            <% } else { %>
+                                                <strong>Not priced</strong>
+                                            <% } %>
+
+                                            <span class="dashboard-listing-status">
+                                                <%= listing.status %>
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </article>
+
+                            <% }) %>
+
+                        </div>
+
+                    <% } else { %>
+
+                        <div class="dashboard-empty-state">
+                            <h3>No listings yet</h3>
+                            <p>You have not published any items. Create your first listing to get started.</p>
+
+                            <a href="/add-listing" class="btn btn-primary">
+                                Create Your First Listing
+                            </a>
+                        </div>
+
+                    <% } %>
+
+                </section>
+
+                <!-- Profile Information -->
+                <section class="dashboard-panel profile-panel">
+
+                    <div class="dashboard-panel-heading">
+                        <div>
+                            <h2>Profile Information</h2>
+                            <p>Your registered student details</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-detail">
+                        <span>Full Name</span>
+                        <strong><%= student.full_name %></strong>
+                    </div>
+
+                    <div class="profile-detail">
+                        <span>University Email</span>
+                        <strong><%= student.email %></strong>
+                    </div>
+
+                    <div class="profile-detail">
+                        <span>Student ID</span>
+                        <strong><%= student.student_id %></strong>
+                    </div>
+
+                    <div class="profile-detail">
+                        <span>Department</span>
+                        <strong><%= student.department %></strong>
+                    </div>
+
+                    <div class="profile-detail">
+                        <span>Joined CampusLoop</span>
+                        <strong>
+                            <%= new Date(student.created_at).toLocaleDateString('en-GB', {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric'
+                            }) %>
+                        </strong>
+                    </div>
+
+                </section>
+
+            </div>
 
             <!-- Transaction Activity -->
-            <section class="content-panel">
+            <section class="dashboard-panel transaction-panel">
 
-                <div class="panel-heading">
-                    <h2>Transaction activity</h2>
-                    <span class="small-muted">Recent</span>
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2>Transaction Activity</h2>
+                        <p>Updates about your marketplace transactions</p>
+                    </div>
                 </div>
 
-                <div class="timeline-item">
-                    <span class="timeline-dot"></span>
-
-                    <div>
-                        <strong>No transaction activity</strong>
-                        <p>Your offers and completed transactions will appear here.</p>
-                    </div>
+                <div class="transaction-empty-state">
+                    <strong>No transaction activity yet</strong>
+                    <p>Your transaction updates will appear here when this feature is available.</p>
                 </div>
 
             </section>
 
-        </div>
+            <!-- Footer -->
+            <footer class="dashboard-footer">
+                <span>CampusLoop</span>
+                <p>Campus marketplace for students.</p>
+            </footer>
 
-    </main>
+        </main>
 
-    <!-- Footer -->
-    <%- include('../partials/footer', { showTagline: false }) %>
+    </div>
 
 </body>
 </html>

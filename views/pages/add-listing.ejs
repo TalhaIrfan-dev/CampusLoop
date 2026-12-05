@@ -1,221 +1,201 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create a listing | CampusLoop</title>
+    <title>Create a Listing | CampusLoop</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 
-<body>
+<body class="account-page">
 
-    <%- include('../partials/navbar', {
-        activePage: '',
-        showLogin: true,
-        showSignup: false,
-        showCreateListing: false
-    }) %>
+    <div class="account-shell">
 
-    <main class="container page-main narrow-main">
+        <aside class="account-sidebar">
+            <a href="/marketplace" class="account-brand">Campus<span>Loop</span></a>
 
-        <div class="breadcrumb">
-            <a href="/marketplace">Marketplace</a> / Create listing
-        </div>
+            <p class="sidebar-label">MENU</p>
 
-        <div class="page-heading compact-heading">
-            <div>
-                <span class="eyebrow">Pass it along</span>
-                <h1>Create a <span>listing.</span></h1>
-                <p>Share the details so another student can find what they need.</p>
+            <nav class="account-nav">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/marketplace">Marketplace</a>
+                <a href="/my-listings">My Listings</a>
+                <a href="/add-listing" class="active">Create Listing</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="/marketplace">Back to Marketplace</a>
+                <form action="/auth/logout" method="POST">
+                    <button type="submit">Log out</button>
+                </form>
             </div>
-        </div>
+        </aside>
 
-        <form
-            class="listing-form"
-            action="/add-listing"
-            method="POST"
-            enctype="multipart/form-data"
-        >
+        <main class="account-main add-listing-page">
 
-            <!-- Item Details -->
-            <div class="form-section">
-                <h2>Item details</h2>
-
-                <div class="form-group">
-                    <label for="item-title">Item title</label>
-                    <input
-                        id="item-title"
-                        name="itemTitle"
-                        type="text"
-                        maxlength="150"
-                        placeholder="e.g. Programming Fundamentals textbook"
-                        required
-                    >
+            <header class="account-topbar">
+                <div>
+                    <span class="eyebrow">Share with your campus</span>
+                    <h1>Create a listing</h1>
+                    <p>Add your item details and make it available to other students.</p>
                 </div>
+            </header>
 
-                <div class="form-row">
+            <form
+                class="listing-form"
+                action="/add-listing"
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                <div class="form-section">
+                    <h2>Item details</h2>
 
                     <div class="form-group">
-                        <label for="item-category">Category</label>
-
-                        <select id="item-category" name="category" required>
-                            <option value="">Choose category</option>
-                            <option value="Books">Books</option>
-                            <option value="Electronics">Electronics</option>
-                            <option value="Study supplies">Study supplies</option>
-                            <option value="Hostel & home">Hostel & home</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="item-condition">Condition</label>
-
-                        <select id="item-condition" name="condition" required>
-                            <option value="">Choose condition</option>
-                            <option value="Like new">Like new</option>
-                            <option value="Good">Good</option>
-                            <option value="Usable">Usable</option>
-                        </select>
-                    </div>
-
-                </div>
-
-                <div class="form-group">
-                    <label for="item-description">Description</label>
-
-                    <textarea
-                        id="item-description"
-                        name="description"
-                        rows="4"
-                        maxlength="2000"
-                        placeholder="Describe the item's condition and any useful details..."
-                        required
-                    ></textarea>
-                </div>
-
-            </div>
-
-            <!-- Listing Type and Price -->
-            <div class="form-section">
-                <h2>Listing type & price</h2>
-
-                <div class="form-group">
-                    <label for="listing-type">What would you like to do?</label>
-
-                    <select id="listing-type" name="listingType" required>
-                        <option value="">Select listing type</option>
-                        <option value="sell">Sell</option>
-                        <option value="exchange">Exchange</option>
-                        <option value="donate">Donate</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="item-price">Price (PKR)</label>
-
-                    <input
-                        id="item-price"
-                        name="price"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        placeholder="Enter amount (use 0 for free)"
-                    >
-                </div>
-
-            </div>
-
-            <!-- Item and Delivery Information -->
-            <div class="form-section">
-                <h2>Item & delivery information</h2>
-
-                <p class="section-help">
-                    These details can be used later by the Smart Delivery Recommendation feature.
-                </p>
-
-                <div class="form-row">
-
-                    <div class="form-group">
-                        <label for="item-weight">Approx. weight (kg)</label>
-
+                        <label for="item-title">Item title</label>
                         <input
-                            id="item-weight"
-                            name="weightKg"
-                            type="number"
-                            min="0"
-                            step="0.1"
-                            placeholder="e.g. 1.5"
+                            id="item-title"
+                            name="itemTitle"
+                            type="text"
+                            maxlength="150"
+                            placeholder="e.g. Programming Fundamentals textbook"
+                            required
                         >
                     </div>
 
-                    <div class="form-group">
-                        <label for="item-size">Size</label>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="item-category">Category</label>
+                            <select id="item-category" name="category" required>
+                                <option value="">Choose category</option>
+                                <option value="Books">Books</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Study supplies">Study supplies</option>
+                                <option value="Hostel & home">Hostel & home</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
 
-                        <select id="item-size" name="itemSize">
-                            <option value="">Select size</option>
-                            <option value="Small">Small</option>
-                            <option value="Medium">Medium</option>
-                            <option value="Large">Large</option>
-                            <option value="Extra large">Extra large</option>
+                        <div class="form-group">
+                            <label for="item-condition">Condition</label>
+                            <select id="item-condition" name="condition" required>
+                                <option value="">Choose condition</option>
+                                <option value="Like new">Like new</option>
+                                <option value="Good">Good</option>
+                                <option value="Usable">Usable</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="item-description">Description</label>
+                        <textarea
+                            id="item-description"
+                            name="description"
+                            rows="4"
+                            maxlength="2000"
+                            placeholder="Describe the item's condition and any useful details..."
+                            required
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Listing type & price</h2>
+
+                    <div class="form-group">
+                        <label for="listing-type">What would you like to do?</label>
+                        <select id="listing-type" name="listingType" required>
+                            <option value="">Select listing type</option>
+                            <option value="sell">Sell</option>
+                            <option value="exchange">Exchange</option>
+                            <option value="donate">Donate</option>
                         </select>
                     </div>
 
+                    <div class="form-group">
+                        <label for="item-price">Price (PKR)</label>
+                        <input
+                            id="item-price"
+                            name="price"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Enter amount (use 0 for free)"
+                        >
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="item-fragile">Fragile item?</label>
+                <div class="form-section">
+                    <h2>Item & delivery information</h2>
 
-                    <select id="item-fragile" name="isFragile">
-                        <option value="no">No</option>
-                        <option value="yes">Yes</option>
-                    </select>
+                    <p class="section-help">
+                        These details can be used later by the Smart Delivery Recommendation feature.
+                    </p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="item-weight">Approx. weight (kg)</label>
+                            <input
+                                id="item-weight"
+                                name="weightKg"
+                                type="number"
+                                min="0"
+                                step="0.1"
+                                placeholder="e.g. 1.5"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="item-size">Size</label>
+                            <select id="item-size" name="itemSize">
+                                <option value="">Select size</option>
+                                <option value="Small">Small</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Large">Large</option>
+                                <option value="Extra large">Extra large</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="item-fragile">Fragile item?</label>
+                        <select id="item-fragile" name="isFragile">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
                 </div>
 
-            </div>
+                <div class="form-section">
+                    <h2>Item photo</h2>
 
-            <!-- Item Photo -->
-            <div class="form-section">
-                <h2>Item photo</h2>
+                    <label class="upload-area" for="item-image">
+                        <span class="upload-icon">↑</span>
+                        <strong>Choose an image</strong>
+                        <small>Upload a photo of your item.</small>
 
-                <label class="upload-area" for="item-image">
+                        <input
+                            id="item-image"
+                            name="itemImage"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                        >
+                    </label>
+                </div>
 
-                    <span class="upload-icon">↑</span>
+                <div class="form-actions">
+                    <a class="btn btn-outline" href="/marketplace">Cancel</a>
+                    <button class="btn btn-primary" type="submit">
+                        Publish listing
+                    </button>
+                </div>
 
-                    <strong>Choose an image</strong>
+            </form>
 
-                    <small>Upload a photo of your item.</small>
-
-                    <input
-                        id="item-image"
-                        name="itemImage"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                    >
-
-                </label>
-            </div>
-
-            <!-- Form Actions -->
-            <div class="form-actions">
-
-                <a class="btn btn-outline" href="/marketplace">
-                    Cancel
-                </a>
-
-                <button class="btn btn-primary" type="submit">
-                    Publish listing
-                </button>
-
-            </div>
-
-        </form>
-
-    </main>
-
-    <%- include('../partials/footer', { showTagline: false }) %>
+        </main>
+    </div>
 
 </body>
 </html>
