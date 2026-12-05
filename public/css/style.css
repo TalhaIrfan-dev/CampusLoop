@@ -2346,3 +2346,12 @@ body {
     margin-left: auto;
   }
 }
+
+
+/* Keep Create Listing above Log out in the sidebar actions */
+.site-header .nav-actions > a[href="/add-listing"] {
+  order: 1;
+}
+.site-header .nav-actions > form {
+  order: 2;
+}
