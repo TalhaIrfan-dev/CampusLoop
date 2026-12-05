@@ -6,55 +6,83 @@ function httpError(status, message) {
     return error;
 }
 
+async function lockRelatedListings(connection, listingIds) {
+    const ids = [...new Set(listingIds.filter(Boolean).map(Number))].sort((a, b) => a - b);
+    for (const listingId of ids) {
+        const [rows] = await connection.execute(
+            "SELECT listing_id FROM listings WHERE listing_id = ? FOR UPDATE",
+            [listingId]
+        );
+        if (!rows.length) throw httpError(404, "A related listing no longer exists.");
+    }
+}
+
 async function acceptOffer(offerId, actorId) {
     const connection = await db.getConnection();
     try {
         await connection.beginTransaction();
-
-        const [offers] = await connection.execute(
-            "SELECT * FROM offers WHERE offer_id = ? FOR UPDATE", [offerId]
+        const [refs] = await connection.execute(
+            "SELECT listing_id, offered_listing_id FROM offers WHERE offer_id = ?",
+            [offerId]
         );
-        if (!offers.length) throw httpError(404, "Offer not found.");
-        const offer = offers[0];
+        if (!refs.length) throw httpError(404, "Offer not found.");
+        await lockRelatedListings(connection, [refs[0].listing_id, refs[0].offered_listing_id]);
 
-        const [listings] = await connection.execute(
-            "SELECT * FROM listings WHERE listing_id = ? FOR UPDATE", [offer.listing_id]
+        const [rows] = await connection.execute(
+            "SELECT o.*, l.user_id AS seller_user_id, l.title AS item_title, " +
+            "l.listing_type, l.status AS listing_status " +
+            "FROM offers o JOIN listings l ON l.listing_id = o.listing_id " +
+            "WHERE o.offer_id = ? FOR UPDATE",
+            [offerId]
         );
-        if (!listings.length) throw httpError(404, "Listing not found.");
-        const listing = listings[0];
+        if (!rows.length) throw httpError(404, "Offer not found.");
+        const offer = rows[0];
+        if (Number(offer.seller_user_id) !== Number(actorId)) throw httpError(403, "Only the listing owner can decide this offer.");
+        if (Number(offer.buyer_user_id) === Number(actorId)) throw httpError(403, "You cannot accept your own offer.");
+        if (offer.status !== "pending" || offer.listing_status !== "active") {
+            throw httpError(409, "This offer or listing is no longer available.");
+        }
+        if (offer.listing_type === "request") throw httpError(400, "Item requests use request responses.");
 
-        if (Number(listing.user_id) !== Number(actorId)) throw httpError(403, "Only the listing owner can decide this offer.");
-        if (listing.listing_type === "request") throw httpError(400, "This is an item request, not a marketplace offer.");
-        if (listing.status !== "active" || offer.status !== "pending") throw httpError(409, "This listing or offer is no longer available.");
-        if (Number(offer.buyer_user_id) === Number(actorId)) throw httpError(400, "You cannot accept your own offer.");
+        if (offer.offered_listing_id) {
+            const [items] = await connection.execute(
+                "SELECT user_id, status, listing_type FROM listings WHERE listing_id = ? FOR UPDATE",
+                [offer.offered_listing_id]
+            );
+            if (!items.length || Number(items[0].user_id) !== Number(offer.buyer_user_id) ||
+                items[0].status !== "active" || items[0].listing_type === "request") {
+                throw httpError(409, "The offered exchange listing is no longer available.");
+            }
+            await connection.execute(
+                "UPDATE offers SET status = 'cancelled' WHERE listing_id = ? AND status = 'pending'",
+                [offer.offered_listing_id]
+            );
+            await connection.execute("UPDATE listings SET status = 'reserved' WHERE listing_id = ?", [offer.offered_listing_id]);
+        }
 
-        const transactionType = listing.listing_type === "sell" ? "sale"
-            : listing.listing_type === "exchange" ? "exchange" : "donation";
-        const [result] = await connection.execute(
-            `INSERT INTO transactions
-                (offer_id, listing_id, buyer_user_id, seller_user_id, transaction_type,
-                 item_title_snapshot, agreed_amount, fulfillment_method, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 'pickup', 'pending')`,
-            [offer.offer_id, listing.listing_id, offer.buyer_user_id, listing.user_id,
-             transactionType, listing.title,
-             transactionType === "sale" ? offer.proposed_amount : null]
+        const transactionType = offer.listing_type === "sell" ? "sale" :
+            offer.listing_type === "exchange" ? "exchange" : "donation";
+        const [insert] = await connection.execute(
+            "INSERT INTO transactions (offer_id, listing_id, buyer_user_id, seller_user_id, transaction_type, " +
+            "item_title_snapshot, agreed_amount, fulfillment_method, status) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, 'pickup', 'pending')",
+            [offerId, offer.listing_id, offer.buyer_user_id, offer.seller_user_id,
+             transactionType, offer.item_title, transactionType === "sale" ? offer.proposed_amount : null]
         );
 
-        await connection.execute("UPDATE listings SET status = 'reserved' WHERE listing_id = ?", [listing.listing_id]);
-        await connection.execute("UPDATE offers SET status = 'accepted' WHERE offer_id = ?", [offer.offer_id]);
+        await connection.execute("UPDATE listings SET status = 'reserved' WHERE listing_id = ?", [offer.listing_id]);
+        await connection.execute("UPDATE offers SET status = 'accepted' WHERE offer_id = ?", [offerId]);
         await connection.execute(
             "UPDATE offers SET status = 'cancelled' WHERE listing_id = ? AND offer_id <> ? AND status = 'pending'",
-            [listing.listing_id, offer.offer_id]
+            [offer.listing_id, offerId]
         );
         await connection.execute(
-            `INSERT INTO transaction_status_history
-                (transaction_id, old_status, new_status, changed_by_user_id, note)
-             VALUES (?, NULL, 'pending', ?, 'Transaction created after offer acceptance.')`,
-            [result.insertId, actorId]
+            "INSERT INTO transaction_status_history (transaction_id, old_status, new_status, changed_by_user_id, note) " +
+            "VALUES (?, NULL, 'pending', ?, 'Transaction created from accepted offer')",
+            [insert.insertId, actorId]
         );
-
         await connection.commit();
-        return result.insertId;
+        return insert.insertId;
     } catch (error) {
         await connection.rollback();
         throw error;
@@ -67,67 +95,71 @@ async function acceptRequestResponse(responseId, actorId) {
     const connection = await db.getConnection();
     try {
         await connection.beginTransaction();
-
-        const [responses] = await connection.execute(
-            "SELECT * FROM request_responses WHERE response_id = ? FOR UPDATE", [responseId]
+        const [refs] = await connection.execute(
+            "SELECT request_listing_id, offered_listing_id FROM request_responses WHERE response_id = ?",
+            [responseId]
         );
-        if (!responses.length) throw httpError(404, "Request response not found.");
-        const response = responses[0];
+        if (!refs.length) throw httpError(404, "Request response not found.");
+        await lockRelatedListings(connection, [refs[0].request_listing_id, refs[0].offered_listing_id]);
 
-        const [requests] = await connection.execute(
-            "SELECT * FROM listings WHERE listing_id = ? FOR UPDATE", [response.request_listing_id]
+        const [rows] = await connection.execute(
+            "SELECT rr.*, r.user_id AS requester_user_id, r.title AS request_title, " +
+            "r.status AS request_status, r.listing_type AS request_listing_type " +
+            "FROM request_responses rr JOIN listings r ON r.listing_id = rr.request_listing_id " +
+            "WHERE rr.response_id = ? FOR UPDATE",
+            [responseId]
         );
-        if (!requests.length) throw httpError(404, "Item request not found.");
-        const request = requests[0];
-
-        if (request.listing_type !== "request") throw httpError(400, "This listing is not an item request.");
-        if (Number(request.user_id) !== Number(actorId)) throw httpError(403, "Only the requester can decide responses.");
-        if (request.status !== "active" || response.status !== "pending") throw httpError(409, "This request or response is no longer available.");
-        if (Number(response.responder_user_id) === Number(actorId)) throw httpError(400, "You cannot accept your own response.");
-
-        let offeredListing = null;
-        if (response.response_type === "existing_listing") {
-            const [rows] = await connection.execute(
-                "SELECT * FROM listings WHERE listing_id = ? FOR UPDATE", [response.offered_listing_id]
-            );
-            if (!rows.length) throw httpError(404, "The offered listing no longer exists.");
-            offeredListing = rows[0];
-            if (Number(offeredListing.user_id) !== Number(response.responder_user_id) ||
-                offeredListing.status !== "active" || offeredListing.listing_type === "request") {
-                throw httpError(409, "The offered listing is no longer available.");
-            }
+        if (!rows.length) throw httpError(404, "Request response not found.");
+        const response = rows[0];
+        if (Number(response.requester_user_id) !== Number(actorId)) throw httpError(403, "Only the requester can decide this response.");
+        if (Number(response.responder_user_id) === Number(actorId)) throw httpError(403, "You cannot accept your own response.");
+        if (response.request_listing_type !== "request") throw httpError(400, "This listing is not an item request.");
+        if (response.status !== "pending" || response.request_status !== "active") {
+            throw httpError(409, "This request or response is no longer available.");
         }
 
-        const title = offeredListing ? offeredListing.title : response.proposed_item_title;
-        const [result] = await connection.execute(
-            `INSERT INTO transactions
-                (response_id, listing_id, request_listing_id, buyer_user_id, seller_user_id,
-                 transaction_type, item_title_snapshot, agreed_amount, fulfillment_method, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pickup', 'pending')`,
-            [response.response_id, offeredListing ? offeredListing.listing_id : null,
-             request.listing_id, request.user_id, response.responder_user_id,
-             response.fulfillment_type, title,
+        let offeredListing = null;
+        if (response.offered_listing_id) {
+            const [items] = await connection.execute(
+                "SELECT * FROM listings WHERE listing_id = ? FOR UPDATE",
+                [response.offered_listing_id]
+            );
+            if (!items.length || Number(items[0].user_id) !== Number(response.responder_user_id) ||
+                items[0].status !== "active" || items[0].listing_type === "request") {
+                throw httpError(409, "The offered listing is no longer available.");
+            }
+            offeredListing = items[0];
+            await connection.execute(
+                "UPDATE offers SET status = 'cancelled' WHERE listing_id = ? AND status = 'pending'",
+                [offeredListing.listing_id]
+            );
+            await connection.execute("UPDATE listings SET status = 'reserved' WHERE listing_id = ?", [offeredListing.listing_id]);
+        }
+
+        const itemTitle = offeredListing ? offeredListing.title : response.proposed_item_title;
+        const [insert] = await connection.execute(
+            "INSERT INTO transactions (response_id, listing_id, request_listing_id, buyer_user_id, seller_user_id, " +
+            "transaction_type, item_title_snapshot, agreed_amount, fulfillment_method, status) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pickup', 'pending')",
+            [responseId, offeredListing ? offeredListing.listing_id : null,
+             response.request_listing_id, response.requester_user_id, response.responder_user_id,
+             response.fulfillment_type, itemTitle,
              response.fulfillment_type === "sale" ? response.proposed_amount : null]
         );
 
-        await connection.execute("UPDATE listings SET status = 'reserved' WHERE listing_id = ?", [request.listing_id]);
-        if (offeredListing) {
-            await connection.execute("UPDATE listings SET status = 'reserved' WHERE listing_id = ?", [offeredListing.listing_id]);
-        }
-        await connection.execute("UPDATE request_responses SET status = 'accepted' WHERE response_id = ?", [response.response_id]);
+        await connection.execute("UPDATE listings SET status = 'reserved' WHERE listing_id = ?", [response.request_listing_id]);
+        await connection.execute("UPDATE request_responses SET status = 'accepted' WHERE response_id = ?", [responseId]);
         await connection.execute(
             "UPDATE request_responses SET status = 'cancelled' WHERE request_listing_id = ? AND response_id <> ? AND status = 'pending'",
-            [request.listing_id, response.response_id]
+            [response.request_listing_id, responseId]
         );
         await connection.execute(
-            `INSERT INTO transaction_status_history
-                (transaction_id, old_status, new_status, changed_by_user_id, note)
-             VALUES (?, NULL, 'pending', ?, 'Transaction created after item request response acceptance.')`,
-            [result.insertId, actorId]
+            "INSERT INTO transaction_status_history (transaction_id, old_status, new_status, changed_by_user_id, note) " +
+            "VALUES (?, NULL, 'pending', ?, 'Transaction created from accepted item request response')",
+            [insert.insertId, actorId]
         );
-
         await connection.commit();
-        return result.insertId;
+        return insert.insertId;
     } catch (error) {
         await connection.rollback();
         throw error;
@@ -136,12 +168,13 @@ async function acceptRequestResponse(responseId, actorId) {
     }
 }
 
-async function changeTransactionStatus(transactionId, actorId, nextStatus) {
+async function changeTransactionStatus(transactionId, actorId, nextStatus, note = null) {
     const connection = await db.getConnection();
     try {
         await connection.beginTransaction();
         const [rows] = await connection.execute(
-            "SELECT * FROM transactions WHERE transaction_id = ? FOR UPDATE", [transactionId]
+            "SELECT * FROM transactions WHERE transaction_id = ? FOR UPDATE",
+            [transactionId]
         );
         if (!rows.length) throw httpError(404, "Transaction not found.");
         const transaction = rows[0];
@@ -149,47 +182,76 @@ async function changeTransactionStatus(transactionId, actorId, nextStatus) {
             Number(transaction.seller_user_id) !== Number(actorId)) {
             throw httpError(403, "You are not a participant in this transaction.");
         }
-
         const transitions = {
             pending: ["in_progress", "cancelled"],
             in_progress: ["completed", "cancelled"],
             completed: [],
             cancelled: []
         };
-        if (!transitions[transaction.status]?.includes(nextStatus)) {
+        if (!transitions[transaction.status].includes(nextStatus)) {
             throw httpError(409, "That transaction status change is not allowed.");
+        }
+        if (nextStatus === "completed" && Number(transaction.buyer_user_id) !== Number(actorId)) {
+            throw httpError(403, "Only the buyer/requester can confirm completion.");
+        }
+
+        let offeredListingId = null;
+        if (transaction.offer_id) {
+            const [offerRows] = await connection.execute(
+                "SELECT offered_listing_id FROM offers WHERE offer_id = ?",
+                [transaction.offer_id]
+            );
+            if (offerRows.length) offeredListingId = offerRows[0].offered_listing_id;
+        } else if (transaction.response_id) {
+            const [responseRows] = await connection.execute(
+                "SELECT offered_listing_id FROM request_responses WHERE response_id = ?",
+                [transaction.response_id]
+            );
+            if (responseRows.length) offeredListingId = responseRows[0].offered_listing_id;
         }
 
         await connection.execute(
             "UPDATE transactions SET status = ? WHERE transaction_id = ?",
             [nextStatus, transactionId]
         );
+        await connection.execute(
+            "INSERT INTO transaction_status_history (transaction_id, old_status, new_status, changed_by_user_id, note) " +
+            "VALUES (?, ?, ?, ?, ?)",
+            [transactionId, transaction.status, nextStatus, actorId, note || null]
+        );
 
-        if (nextStatus === "completed" || nextStatus === "cancelled") {
-            const finalListingStatus = nextStatus === "cancelled" ? "active" :
-                transaction.transaction_type === "sale" ? "sold" :
-                transaction.transaction_type === "exchange" ? "exchanged" : "donated";
-
+        if (nextStatus === "completed") {
             if (transaction.listing_id) {
+                const finalStatus = transaction.transaction_type === "sale" ? "sold" :
+                    transaction.transaction_type === "exchange" ? "exchanged" : "donated";
                 await connection.execute(
                     "UPDATE listings SET status = ? WHERE listing_id = ? AND status = 'reserved'",
-                    [finalListingStatus, transaction.listing_id]
+                    [finalStatus, transaction.listing_id]
+                );
+            }
+            if (offeredListingId && Number(offeredListingId) !== Number(transaction.listing_id)) {
+                await connection.execute(
+                    "UPDATE listings SET status = 'exchanged' WHERE listing_id = ? AND status = 'reserved'",
+                    [offeredListingId]
                 );
             }
             if (transaction.request_listing_id) {
                 await connection.execute(
-                    "UPDATE listings SET status = ? WHERE listing_id = ? AND status = 'reserved'",
-                    [nextStatus === "cancelled" ? "active" : "fulfilled", transaction.request_listing_id]
+                    "UPDATE listings SET status = 'fulfilled' WHERE listing_id = ? AND status = 'reserved'",
+                    [transaction.request_listing_id]
+                );
+            }
+        } else if (nextStatus === "cancelled") {
+            const relatedIds = [transaction.listing_id, transaction.request_listing_id, offeredListingId]
+                .filter(Boolean).map(Number).sort((a, b) => a - b);
+            for (const listingId of [...new Set(relatedIds)]) {
+                await connection.execute(
+                    "UPDATE listings SET status = 'active' WHERE listing_id = ? AND status = 'reserved'",
+                    [listingId]
                 );
             }
         }
 
-        await connection.execute(
-            `INSERT INTO transaction_status_history
-                (transaction_id, old_status, new_status, changed_by_user_id, note)
-             VALUES (?, ?, ?, ?, ?)`,
-            [transactionId, transaction.status, nextStatus, actorId, null]
-        );
         await connection.commit();
     } catch (error) {
         await connection.rollback();
@@ -199,4 +261,30 @@ async function changeTransactionStatus(transactionId, actorId, nextStatus) {
     }
 }
 
-module.exports = { acceptOffer, acceptRequestResponse, changeTransactionStatus };
+async function changeFulfillmentMethod(transactionId, actorId, method) {
+    if (!["pickup", "delivery"].includes(method)) throw httpError(400, "Choose pickup or delivery.");
+    const [rows] = await db.execute(
+        "SELECT buyer_user_id, seller_user_id, status FROM transactions WHERE transaction_id = ?",
+        [transactionId]
+    );
+    if (!rows.length) throw httpError(404, "Transaction not found.");
+    const transaction = rows[0];
+    if (Number(transaction.buyer_user_id) !== Number(actorId) &&
+        Number(transaction.seller_user_id) !== Number(actorId)) {
+        throw httpError(403, "You are not a participant in this transaction.");
+    }
+    if (!["pending", "in_progress"].includes(transaction.status)) {
+        throw httpError(409, "Fulfillment can no longer be changed.");
+    }
+    await db.execute(
+        "UPDATE transactions SET fulfillment_method = ? WHERE transaction_id = ?",
+        [method, transactionId]
+    );
+}
+
+module.exports = {
+    acceptOffer,
+    acceptRequestResponse,
+    changeTransactionStatus,
+    changeFulfillmentMethod
+};
