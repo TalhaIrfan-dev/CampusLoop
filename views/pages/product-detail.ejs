@@ -24,7 +24,7 @@
                 <% if (listing.image_path) { %>
                     <img src="<%= listing.image_path %>" alt="<%= listing.title %>">
                 <% } else { %>
-                    <span class="listing-image-placeholder" aria-hidden="true">♧</span>
+                    <span class="listing-image-placeholder"><span class="placeholder-camera" aria-hidden="true"></span><small>No photo added</small></span>
                 <% } %>
             </div>
 
@@ -48,18 +48,11 @@
                 <div class="detail-tags">
                     <span><%= listing.condition %> condition</span>
                     <span><%= listing.status === 'active' ? 'Available' : listing.status %></span>
-                    <% if (listing.is_fragile) { %><span>Fragile item</span><% } %>
                 </div>
 
                 <p class="detail-description"><%= listing.description %></p>
 
                 <div class="listing-specifications">
-                    <% if (listing.weight_kg !== null) { %>
-                        <p><strong>Weight:</strong> <%= listing.weight_kg %> kg</p>
-                    <% } %>
-                    <% if (listing.item_size) { %>
-                        <p><strong>Size:</strong> <%= listing.item_size %></p>
-                    <% } %>
                     <p><strong>Listed:</strong> <%= new Date(listing.created_at).toLocaleDateString('en-PK', { day: 'numeric', month: 'long', year: 'numeric' }) %></p>
                 </div>
 
