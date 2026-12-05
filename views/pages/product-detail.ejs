@@ -51,6 +51,14 @@
                 </div>
 
                 <p class="detail-description"><%= listing.description %></p>
+                <% if (listing.listing_type === "exchange") { %>
+                    <section class="wanted-item-panel">
+                        <h3>What the owner is looking for</h3>
+                        <% if (listing.wanted_item_description) { %><p><%= listing.wanted_item_description %></p><% } %>
+                        <% if (listing.wanted_item_image_path) { %><a href="<%= listing.wanted_item_image_path %>" target="_blank" rel="noopener"><img class="wanted-item-image" src="<%= listing.wanted_item_image_path %>" alt="Reference for wanted exchange item"></a><% } %>
+                        <% if (!listing.wanted_item_description && !listing.wanted_item_image_path) { %><p>Open to exchange offers.</p><% } %>
+                    </section>
+                <% } %>
 
                 <div class="listing-specifications">
                     <p><strong>Listed:</strong> <%= new Date(listing.created_at).toLocaleDateString('en-PK', { day: 'numeric', month: 'long', year: 'numeric' }) %></p>
@@ -78,7 +86,7 @@
                 <% if (isLoggedIn && Number(currentUser.userId) !== Number(listing.user_id) && listing.status === 'active') { %>
                     <section class="content-panel" style="margin-top:24px">
                         <h3>Make an offer</h3>
-                        <form class="listing-form" method="POST" action="/listings/<%= listing.listing_id %>/offers">
+                        <form class="listing-form" method="POST" enctype="multipart/form-data" action="/listings/<%= listing.listing_id %>/offers">
                             <% if (listing.listing_type === 'sell') { %>
                                 <div class="form-group"><label for="proposed-amount">Your offer (PKR)</label>
                                     <input id="proposed-amount" name="proposedAmount" type="number" min="0" step="0.01" required></div>
@@ -90,6 +98,7 @@
                                 <div id="proposed-exchange-fields">
                                     <div class="form-group"><label for="offered-title">Proposed item title</label><input id="offered-title" name="offeredItemTitle" maxlength="150"></div>
                                     <div class="form-group"><label for="offered-description">Proposed item description</label><textarea id="offered-description" name="offeredItemDescription" maxlength="2000" rows="3"></textarea></div>
+                                    <div class="form-group"><label for="offered-item-image">Picture of your offered item (optional)</label><input id="offered-item-image" name="offeredItemImage" type="file" accept="image/jpeg,image/png,image/webp"><small class="small-muted">JPG, PNG or WEBP · Maximum 5 MB.</small></div>
                                 </div>
                             <% } %>
                             <div class="form-group"><label for="offer-message">Message (optional)</label>
