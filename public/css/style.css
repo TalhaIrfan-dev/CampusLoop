@@ -2149,3 +2149,161 @@ body {
     box-shadow: inset 0 -3px 0 #b9dcf7;
   }
 }
+
+
+
+/* Marketplace: compact horizontal filter bar and aligned results */
+.market-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 20px;
+}
+.market-layout > .filter-panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  padding: 16px 20px;
+  border: 1px solid #dce5ef;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(16, 42, 67, .045);
+}
+.market-layout .filter-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 0 0 auto;
+  padding-right: 20px;
+  border-right: 1px solid #e5ebf2;
+}
+.market-layout .filter-title h2 {
+  color: #163a5f;
+  font-size: 14px;
+}
+.market-layout .filter-title a {
+  color: #52718f;
+  font-size: 11px;
+}
+.market-layout .filter-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 15px;
+  padding: 0;
+  border: 0;
+}
+.market-layout .filter-group h3 {
+  margin: 0 5px 0 0;
+  color: #52677d;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.market-layout .filter-group label {
+  display: inline-flex;
+  margin: 0;
+  gap: 6px;
+  color: #52657a;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.market-layout .filter-group input {
+  accent-color: #1d4e89;
+}
+.market-layout .filter-apply {
+  width: auto;
+  min-height: 36px;
+  margin: 0 0 0 auto;
+  padding: 0 16px;
+  font-size: 11px;
+}
+.market-layout .listing-area {
+  width: 100%;
+}
+.market-layout .listing-toolbar {
+  min-height: 44px;
+  margin: 0 0 15px;
+  padding: 0 2px;
+}
+.market-layout .listing-toolbar p strong {
+  color: #163a5f;
+  font-size: 16px;
+}
+.market-layout .listing-toolbar p span {
+  margin-left: 5px;
+}
+.market-layout .listing-toolbar select {
+  border-color: #d8e2ed;
+  background: #ffffff;
+}
+
+/* A single, calm selected state in the blue sidebar */
+.site-header .main-nav a.active,
+.site-header .main-nav a.active:hover {
+  color: #ffffff;
+  background: #28547d;
+  box-shadow: none;
+}
+.site-header .main-nav a:hover {
+  color: #ffffff;
+  background: rgba(255,255,255,.10);
+}
+
+/* Keep My Listings footer at the bottom on short pages */
+.my-listings-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.my-listings-page > main {
+  flex: 1 0 auto;
+  width: min(1160px, calc(100% - 48px));
+}
+.my-listings-page > .site-footer {
+  flex-shrink: 0;
+  margin-top: auto;
+}
+@media (max-width: 1050px) {
+  .market-layout > .filter-panel {
+    align-items: flex-start;
+    gap: 14px 20px;
+  }
+  .market-layout .filter-title {
+    border-right: 0;
+    padding-right: 0;
+  }
+  .market-layout .filter-apply {
+    margin-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  .market-layout > .filter-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px;
+  }
+  .market-layout .filter-title {
+    justify-content: space-between;
+  }
+  .market-layout .filter-group {
+    align-items: flex-start;
+  }
+  .market-layout .filter-group h3 {
+    width: 100%;
+  }
+  .market-layout .filter-apply {
+    width: 100%;
+  }
+  .market-layout .listing-toolbar {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .my-listings-page > main {
+    width: min(100% - 32px, 520px);
+  }
+}
