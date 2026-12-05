@@ -100,7 +100,9 @@ CREATE TABLE transactions (
     transaction_type ENUM('sale', 'exchange', 'donation') NOT NULL,
     item_title_snapshot VARCHAR(150) NOT NULL,
     agreed_amount DECIMAL(10, 2) DEFAULT NULL,
-    fulfillment_method ENUM('pickup', 'delivery') NOT NULL DEFAULT 'pickup',
+    contact_method ENUM('phone', 'email') DEFAULT NULL,
+    contact_value VARCHAR(255) DEFAULT NULL,
+    contact_provided_by INT UNSIGNED DEFAULT NULL,
     status ENUM('pending', 'in_progress', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -111,6 +113,8 @@ CREATE TABLE transactions (
     CONSTRAINT fk_transactions_listing FOREIGN KEY (listing_id) REFERENCES listings(listing_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_transactions_request FOREIGN KEY (request_listing_id) REFERENCES listings(listing_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_transactions_contact_provider FOREIGN KEY (contact_provided_by) REFERENCES users(user_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_transactions_buyer FOREIGN KEY (buyer_user_id) REFERENCES users(user_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -139,4 +143,35 @@ CREATE TABLE transaction_status_history (
         ON UPDATE CASCADE ON DELETE RESTRICT,
     INDEX idx_transaction_history_transaction (transaction_id, created_at),
     INDEX idx_transaction_history_user (changed_by_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE conversations (
+    conversation_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    transaction_id INT UNSIGNED NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_message_at TIMESTAMP NULL DEFAULT NULL,
+    CONSTRAINT uq_conversations_transaction UNIQUE (transaction_id),
+    CONSTRAINT fk_conversations_transaction FOREIGN KEY (transaction_id)
+        REFERENCES transactions(transaction_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    INDEX idx_conversations_last_message (last_message_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE messages (
+    message_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    conversation_id INT UNSIGNED NOT NULL,
+    sender_user_id INT UNSIGNED NOT NULL,
+    message_text TEXT NOT NULL,
+    read_at TIMESTAMP NULL DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_messages_conversation FOREIGN KEY (conversation_id)
+        REFERENCES conversations(conversation_id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_messages_sender FOREIGN KEY (sender_user_id)
+        REFERENCES users(user_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    INDEX idx_messages_conversation_time (conversation_id, created_at),
+    INDEX idx_messages_unread (conversation_id, read_at),
+    INDEX idx_messages_sender (sender_user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
