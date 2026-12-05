@@ -369,7 +369,7 @@ app.get("/my-listings/:id/edit", requireAuth, async (req, res) => {
 
     try {
         const [rows] = await db.execute(
-            "SELECT * FROM listings WHERE listing_id = ? AND user_id = ?",
+            "SELECT * FROM listings WHERE listing_id = ? AND user_id = ? AND status = 'active'",
             [listingId, req.session.user.userId]
         );
         if (rows.length === 0) return res.status(404).send("Listing not found.");
@@ -396,12 +396,16 @@ app.post("/my-listings/:id/edit", requireAuth, upload.single("itemImage"), async
 
     try {
         const [existingRows] = await db.execute(
-            "SELECT image_path FROM listings WHERE listing_id = ? AND user_id = ?",
+            "SELECT image_path, status FROM listings WHERE listing_id = ? AND user_id = ?",
             [listingId, req.session.user.userId]
         );
         if (existingRows.length === 0) {
             removeUploadedFile(req.file);
             return res.status(404).send("Listing not found.");
+        }
+        if (existingRows[0].status !== "active") {
+            removeUploadedFile(req.file);
+            return res.status(409).send("Only active listings can be edited.");
         }
 
         const v = validation.values;
@@ -440,16 +444,19 @@ app.post("/my-listings/:id/delete", requireAuth, async (req, res) => {
 
     try {
         const [result] = await db.execute(
-            "SELECT image_path FROM listings WHERE listing_id = ? AND user_id = ?",
+            "SELECT status FROM listings WHERE listing_id = ? AND user_id = ?",
             [listingId, req.session.user.userId]
         );
         if (result.length === 0) return res.status(404).send("Listing not found.");
+        if (result[0].status !== "active") {
+            return res.status(409).send("Only active listings can be removed.");
+        }
 
+        // Keep records referenced by offers and transactions; removal is soft.
         await db.execute(
-            "DELETE FROM listings WHERE listing_id = ? AND user_id = ?",
+            "UPDATE listings SET status = 'removed' WHERE listing_id = ? AND user_id = ?",
             [listingId, req.session.user.userId]
         );
-        removeListingImage(result[0].image_path);
         return res.redirect("/my-listings?deleted=1");
     } catch (error) {
         console.error("Delete listing error:", error);
