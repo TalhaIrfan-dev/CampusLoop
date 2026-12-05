@@ -187,20 +187,6 @@
     flex-wrap: wrap;
 }
 
-.my-listings-page .btn-primary {
-    background: #203650;
-    box-shadow: none;
-}
-
-.my-listings-page .btn-primary:hover {
-    background: #17283D;
-}
-
-.my-listings-page .btn-outline {
-    color: #203650;
-    border-color: #D7DCE1;
-}
-
 .my-listings-page .btn-danger {
     border-radius: 7px;
 }
