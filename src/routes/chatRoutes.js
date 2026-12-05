@@ -4,7 +4,7 @@ const path = require("path");
 const fs = require("fs");
 const { randomUUID } = require("crypto");
 const db = require("../config/db");
-const { sendChatNotification } = require("../services/emailService");
+const { sendChatNotificationToOtherParticipant } = require("../services/emailService");
 const router = express.Router();
 const privateImageDirectory = path.join(__dirname, "../../storage/chat-images");
 fs.mkdirSync(privateImageDirectory, { recursive: true });
@@ -103,22 +103,7 @@ router.post("/:id/images", imageUpload.single("image"), asyncHandler(async (req,
         const [saved] = await db.execute("SELECT m.message_id, m.conversation_id, m.sender_user_id, m.message_text, m.message_type, m.created_at, u.full_name AS sender_name FROM messages m JOIN users u ON u.user_id = m.sender_user_id WHERE m.message_id = ?", [insert.insertId]);
         saved[0].image_url = "/messages/" + conversationId + "/images/" + insert.insertId;
         const io = req.app.get("io"); if (io) io.to("conversation:" + conversationId).emit("message:new", saved[0]);
-        const [recipients] = await db.execute(
-            "SELECT recipient.full_name AS recipient_name, recipient.email AS recipient_email, " +
-            "sender.full_name AS sender_name, t.item_title_snapshot " +
-            "FROM conversations c JOIN transactions t ON t.transaction_id = c.transaction_id " +
-            "JOIN users sender ON sender.user_id = ? " +
-            "JOIN users recipient ON recipient.user_id = CASE WHEN t.buyer_user_id = ? THEN t.seller_user_id ELSE t.buyer_user_id END " +
-            "WHERE c.conversation_id = ? AND (t.buyer_user_id = ? OR t.seller_user_id = ?)",
-            [userId, userId, conversationId, userId, userId]
-        );
-        if (recipients.length) void sendChatNotification({
-            to: recipients[0].recipient_email,
-            recipientName: recipients[0].recipient_name,
-            senderName: recipients[0].sender_name,
-            itemTitle: recipients[0].item_title_snapshot,
-            messageType: "image"
-        });
+        void sendChatNotificationToOtherParticipant({ conversationId, senderId: userId, messageType: "image" });
         res.status(201).json({ ok: true, message: saved[0] });
     } catch (error) { fs.unlink(req.file.path, () => {}); throw error; }
 }));
