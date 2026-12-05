@@ -1,0 +1,299 @@
+/* =================================
+   MY LISTINGS - ACCOUNT LAYOUT
+================================= */
+
+.account-page {
+    min-height: 100vh;
+    background: #F7F7F5;
+}
+
+.account-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
+}
+
+.account-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 20px;
+    background: #203650;
+    color: #fff;
+}
+
+.account-brand {
+    margin-bottom: 48px;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.account-brand span {
+    color: #D98245;
+}
+
+.sidebar-label {
+    margin: 0 0 13px 12px;
+    color: #aebbc9;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.account-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.account-nav a,
+.sidebar-bottom > a {
+    display: block;
+    padding: 12px;
+    border-radius: 7px;
+    color: #d5dce4;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background .2s, color .2s;
+}
+
+.account-nav a:hover,
+.account-nav a.active {
+    color: #fff;
+    background: #304a67;
+}
+
+.sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.sidebar-bottom form {
+    margin: 0;
+}
+
+.sidebar-bottom button {
+    width: 100%;
+    padding: 12px;
+    border: 0;
+    border-radius: 7px;
+    color: #f1c5c5;
+    background: transparent;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sidebar-bottom button:hover {
+    background: #304a67;
+}
+
+.account-main {
+    min-width: 0;
+    padding: 42px;
+}
+
+.account-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.account-topbar h1 {
+    margin: 8px 0 5px;
+    color: #203650;
+    font-size: 34px;
+    line-height: 1.2;
+    letter-spacing: -1px;
+}
+
+.account-topbar p {
+    margin: 0;
+    color: #737B85;
+    font-size: 13px;
+}
+
+.account-topbar .eyebrow {
+    color: #D98245;
+}
+
+.my-listings-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.my-listings-heading h2 {
+    margin: 0;
+    color: #203650;
+    font-size: 18px;
+}
+
+.my-listings-heading span {
+    color: #737B85;
+    font-size: 12px;
+}
+
+.my-listings-page .my-listings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.my-listings-page .my-listing-card {
+    grid-template-columns: 145px minmax(0, 1fr);
+    border-color: #E3E6E9;
+    border-radius: 10px;
+}
+
+.my-listings-page .my-listing-image {
+    min-height: 185px;
+    background: #F1F2F0;
+}
+
+.my-listings-page .my-listing-content {
+    padding: 15px;
+}
+
+.my-listings-page .my-listing-content h2 {
+    color: #203650;
+    font-size: 15px;
+}
+
+.my-listings-page .my-listing-content h2 a:hover {
+    color: #D98245;
+}
+
+.my-listings-page .my-listing-meta {
+    color: #737B85;
+    font-size: 11px;
+}
+
+.my-listings-page .listing-status {
+    border-radius: 5px;
+}
+
+.my-listings-page .my-listing-actions {
+    flex-wrap: wrap;
+}
+
+.my-listings-page .btn-primary {
+    background: #203650;
+    box-shadow: none;
+}
+
+.my-listings-page .btn-primary:hover {
+    background: #17283D;
+}
+
+.my-listings-page .btn-outline {
+    color: #203650;
+    border-color: #D7DCE1;
+}
+
+.my-listings-page .btn-danger {
+    border-radius: 7px;
+}
+
+.my-listings-empty {
+    padding: 65px 25px;
+    border: 1px solid #E3E6E9;
+    border-radius: 10px;
+    background: #fff;
+    text-align: center;
+}
+
+.my-listings-empty h2 {
+    margin: 0 0 8px;
+    color: #203650;
+    font-size: 21px;
+}
+
+.my-listings-empty p {
+    max-width: 430px;
+    margin: 0 auto 20px;
+    color: #737B85;
+    font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .account-main {
+        padding: 30px;
+    }
+
+    .my-listings-page .my-listings-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .account-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .account-sidebar {
+        position: relative;
+        height: auto;
+        padding: 17px;
+    }
+
+    .account-brand {
+        margin-bottom: 15px;
+    }
+
+    .sidebar-label,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .account-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .account-nav a {
+        padding: 9px 11px;
+        font-size: 11px;
+    }
+
+    .account-main {
+        padding: 25px 16px;
+    }
+
+    .account-topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-bottom: 25px;
+    }
+
+    .account-topbar h1 {
+        font-size: 29px;
+    }
+}
+
+@media (max-width: 420px) {
+    .my-listings-page .my-listing-card {
+        grid-template-columns: 1fr;
+    }
+
+    .my-listings-page .my-listing-image {
+        height: 180px;
+    }
+
+    .my-listings-page .my-listing-content {
+        padding: 15px;
+    }
+}
+
