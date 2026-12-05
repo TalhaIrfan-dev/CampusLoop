@@ -265,3 +265,31 @@ The project provides an opportunity to apply practical Web Engineering concepts 
 ---
 
 **CampusLoop — Connecting students, circulating resources, and simplifying campus exchanges.** ♻️
+
+## Email Notifications (SMTP)
+
+CampusLoop sends email notifications to a student's registered email address when:
+- Another student submits an offer on one of their listings.
+- Another student responds to one of their item requests.
+- The other participant sends a text or image in a transaction chat.
+
+Email delivery uses Nodemailer and SMTP. Configure the following values in your local `.env` file (never commit real credentials):
+
+```env
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your_sender_email@gmail.com
+SMTP_PASS=your_16_character_app_password
+SMTP_FROM=CampusLoop <your_sender_email@gmail.com>
+```
+
+For Gmail, enable 2-Step Verification on the sender Google account and create an **App Password** for CampusLoop. Use that 16-character App Password as `SMTP_PASS`; do not use your normal Google account password. If you use another email provider, replace the SMTP host, port, security setting, username, and password with that provider's SMTP details.
+
+After pulling the changes, run:
+
+```bash
+npm install
+```
+
+This installs Nodemailer and synchronizes `package-lock.json`. Restart the application after adding SMTP settings. If SMTP is not configured, the marketplace and chat continue working, but email notifications are skipped and a warning is written to the server console. SMTP failures are logged and do not undo a successfully saved offer, request response, or chat message.
