@@ -23,7 +23,13 @@
                     <small>Status: <%= response.status %> · <%= response.message || 'No message' %></small>
                     <% if (response.status === 'pending') { %>
                         <div class="my-listing-actions">
-                            <form method="POST" action="/request-responses/<%= response.response_id %>/accept"><button class="btn btn-primary" type="submit">Accept response</button></form>
+                            <form method="POST" action="/request-responses/<%= response.response_id %>/accept" class="listing-form">
+                            <div class="form-group"><label for="contact-method-<%= response.response_id %>">Contact method to share</label>
+                                <select id="contact-method-<%= response.response_id %>" name="contactMethod" required><option value="phone">Phone</option><option value="email">Email</option></select></div>
+                            <div class="form-group"><label for="contact-value-<%= response.response_id %>">Contact information</label>
+                                <input id="contact-value-<%= response.response_id %>" name="contactValue" maxlength="255" required placeholder="Phone number or email"></div>
+                            <button class="btn btn-primary" type="submit">Accept response</button>
+                        </form>
                             <form method="POST" action="/request-responses/<%= response.response_id %>/reject"><button class="btn btn-outline" type="submit">Reject</button></form>
                         </div>
                     <% } %>
