@@ -172,4 +172,10 @@ router.post("/:id/respond", asyncHandler(async (req, res) => {
     res.redirect("/requests/" + requestId + "?responded=1");
 }));
 
+router.use((error, req, res, next) => {
+    console.error("Item request error:", error);
+    if (res.headersSent) return next(error);
+    res.status(error.status || 500).send(error.status ? error.message : "Unable to process this item request.");
+});
+
 module.exports = router;
