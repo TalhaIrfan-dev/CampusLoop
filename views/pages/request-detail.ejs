@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= request.title %> | CampusLoop</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+    <%- include('../partials/navbar', { activePage: 'requests', showLogin: true, showSignup: false, showCreateListing: true }) %>
+    <main class="container page-main">
+        <div class="breadcrumb"><a href="/requests">Item requests</a> / <%= request.title %></div>
+        <div class="page-heading"><div><span class="eyebrow"><%= request.category %> · Request</span>
+            <h1><%= request.title %></h1><p>Requested by <%= request.requester_name %> · <%= request.department %></p></div>
+            <span class="listing-status status-<%= request.status %>"><%= request.status %></span></div>
+        <section class="content-panel">
+            <h2>Request details</h2><p><%= request.description %></p>
+            <p><strong>Acceptable condition:</strong> <%= request.condition || 'Any' %></p>
+            <p><strong>Budget:</strong> <%= request.request_budget === null ? 'Flexible / not specified' : 'PKR ' + Number(request.request_budget).toLocaleString('en-PK') %></p>
+        </section>
+        <% if (isOwner) { %>
+            <section class="content-panel" style="margin-top:24px"><div class="panel-heading"><h2>Incoming responses</h2></div>
+            <% if (responses.length) { %>
+                <% responses.forEach(response => { %><div class="activity-row"><div class="activity-text">
+                    <strong><%= response.responder_name %> · <%= response.fulfillment_type %></strong>
+                    <small><%= response.response_type === 'existing_listing' ? response.offered_listing_title : response.proposed_item_title %></small>
+                    <small>Status: <%= response.status %> · <%= response.message || 'No message' %></small>
+                    <% if (response.status === 'pending') { %>
+                        <div class="my-listing-actions">
+                            <form method="POST" action="/request-responses/<%= response.response_id %>/accept"><button class="btn btn-primary" type="submit">Accept response</button></form>
+                            <form method="POST" action="/request-responses/<%= response.response_id %>/reject"><button class="btn btn-outline" type="submit">Reject</button></form>
+                        </div>
+                    <% } %>
+                </div></div><% }) %>
+            <% } else { %><p>No responses yet.</p><% } %></section>
+        <% } else if (request.status === 'active') { %>
+            <section class="content-panel" style="margin-top:24px"><h2>Respond to this request</h2>
+                <form class="listing-form" method="POST" action="/requests/<%= request.listing_id %>/respond">
+                    <div class="form-group"><label for="response-type">How would you like to respond?</label>
+                        <select id="response-type" name="responseType" required>
+                            <option value="existing_listing">Use one of my existing listings</option>
+                            <option value="proposed_item">Propose a new item</option>
+                        </select></div>
+                    <div class="form-group" id="existing-listing-field"><label for="offered-listing">Your active listing</label>
+                        <select id="offered-listing" name="offeredListingId"><option value="">Choose listing</option>
+                            <% myListings.forEach(item => { %><option value="<%= item.listing_id %>"><%= item.title %></option><% }) %>
+                        </select></div>
+                    <div id="proposed-item-fields" hidden>
+                        <div class="form-group"><label for="proposed-title">Proposed item title</label><input id="proposed-title" name="proposedItemTitle" maxlength="150"></div>
+                        <div class="form-group"><label for="proposed-description">Description</label><textarea id="proposed-description" name="proposedItemDescription" maxlength="2000" rows="3"></textarea></div>
+                        <div class="form-group"><label for="proposed-condition">Condition</label><select id="proposed-condition" name="proposedItemCondition"><option value="">Choose condition</option><option>Like new</option><option>Good</option><option>Usable</option></select></div>
+                    </div>
+                    <div class="form-row"><div class="form-group"><label for="fulfillment">Offer type</label>
+                        <select id="fulfillment" name="fulfillmentType" required><option value="sale">Sale</option><option value="exchange">Exchange</option><option value="donation">Donation</option></select></div>
+                        <div class="form-group"><label for="amount">Proposed amount (PKR, for sale)</label><input id="amount" name="proposedAmount" type="number" min="0" step="0.01"></div></div>
+                    <div class="form-group"><label for="message">Message (optional)</label><textarea id="message" name="message" maxlength="2000" rows="3"></textarea></div>
+                    <button class="btn btn-primary" type="submit">Send response</button>
+                </form>
+            </section>
+        <% } %>
+    </main>
+    <%- include('../partials/footer', { showTagline: false }) %>
+    <script>
+        const responseType = document.getElementById("response-type");
+        if (responseType) {
+            const existing = document.getElementById("existing-listing-field");
+            const proposed = document.getElementById("proposed-item-fields");
+            function updateResponseFields() {
+                const useExisting = responseType.value === "existing_listing";
+                existing.hidden = !useExisting;
+                proposed.hidden = useExisting;
+            }
+            responseType.addEventListener("change", updateResponseFields);
+            updateResponseFields();
+        }
+    </script>
+</body>
+</html>
