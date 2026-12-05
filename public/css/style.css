@@ -2905,3 +2905,31 @@ body { background: var(--page); color: var(--ink); }
   .form-actions .btn { min-width: 0; }
   #chat-form { padding: 12px; }
 }
+
+
+/* Keep marketplace and request search controls on one aligned row */
+.marketplace-form > .search-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px 132px;
+  align-items: center;
+  gap: 12px;
+}
+.marketplace-form > .search-panel .search-field,
+.marketplace-form > .search-panel .select-field,
+.marketplace-form > .search-panel button {
+  min-width: 0;
+  width: 100%;
+}
+.marketplace-form > .search-panel .search-field {
+  min-height: 44px;
+  border: 1px solid #d8e2ed;
+  border-radius: 10px;
+  background: #ffffff;
+}
+.marketplace-form > .search-panel .select-field select {
+  width: 100%;
+}
+.marketplace-form > .search-panel button { min-height: 44px; }
+@media (max-width: 760px) {
+  .marketplace-form > .search-panel { grid-template-columns: 1fr; }
+}
