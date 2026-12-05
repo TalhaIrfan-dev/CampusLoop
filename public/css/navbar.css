@@ -1,0 +1,165 @@
+/* =====================================================
+   CAMPUSLOOP — STEP 2: NAVIGATION
+   ===================================================== */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.97);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(23, 40, 61, 0.03);
+}
+
+.nav-wrap {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.brand img {
+    display: block;
+    width: 185px;
+    height: auto;
+    object-fit: contain;
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    flex: 1;
+}
+
+.main-nav a {
+    position: relative;
+    padding: 27px 0;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.main-nav a:hover,
+.main-nav a.active {
+    color: var(--navy);
+}
+
+.main-nav a.active::after {
+    position: absolute;
+    right: 0;
+    bottom: 17px;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--orange);
+    content: "";
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.nav-logout-form {
+    margin: 0;
+}
+
+.nav-logout-form button {
+    cursor: pointer;
+}
+
+.nav-create-btn {
+    white-space: nowrap;
+}
+
+/* Navigation responsive layout */
+@media (max-width: 900px) {
+    .nav-wrap {
+        gap: 18px;
+    }
+
+    .brand img {
+        width: 155px;
+    }
+
+    .main-nav {
+        gap: 18px;
+    }
+
+    .main-nav a {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 680px) {
+    .nav-wrap {
+        min-height: auto;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px 12px;
+        padding-top: 12px;
+        padding-bottom: 10px;
+    }
+
+    .brand img {
+        width: 145px;
+    }
+
+    .main-nav {
+        order: 3;
+        flex-basis: 100%;
+        justify-content: flex-start;
+        gap: 25px;
+        overflow-x: auto;
+        border-top: 1px solid var(--line);
+    }
+
+    .main-nav a {
+        padding: 10px 0;
+        white-space: nowrap;
+    }
+
+    .main-nav a.active::after {
+        bottom: 3px;
+    }
+
+    .nav-actions {
+        gap: 6px;
+    }
+
+    .nav-actions .btn {
+        min-height: 36px;
+        padding: 0 11px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 380px) {
+    .brand img {
+        width: 120px;
+    }
+
+    .main-nav {
+        gap: 17px;
+    }
+
+    .nav-actions .btn {
+        padding: 0 8px;
+        font-size: 10px;
+    }
+}
+
