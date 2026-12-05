@@ -380,7 +380,7 @@ app.get("/my-listings", requireAuth, async (req, res) => {
     try {
         const [listings] = await db.execute(
             `SELECT listing_id, title, category, \`condition\`, listing_type,
-                    price, image_path, status, created_at
+                    price, request_budget, image_path, status, created_at
              FROM listings
              WHERE user_id = ?
              ORDER BY created_at DESC`,
