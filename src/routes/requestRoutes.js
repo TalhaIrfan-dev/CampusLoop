@@ -1,5 +1,6 @@
 const express = require("express");
 const db = require("../config/db");
+const imageUpload = require("../config/imageUpload");
 
 const router = express.Router();
 const CATEGORIES = ["Books", "Electronics", "Study supplies", "Hostel & home", "Other"];
@@ -125,7 +126,7 @@ router.get("/:id", asyncHandler(async (req, res) => {
 }));
 
 // Respond with an existing listing or a proposed item.
-router.post("/:id/respond", asyncHandler(async (req, res) => {
+router.post("/:id/respond", imageUpload.single("proposedItemImage"), asyncHandler(async (req, res) => {
     const requestId = positiveId(req.params.id);
     if (!requestId) return res.status(404).send("Request not found.");
     const [requests] = await db.execute(
@@ -147,6 +148,7 @@ router.post("/:id/respond", asyncHandler(async (req, res) => {
     const proposedCondition = req.body.proposedItemCondition;
     const proposedAmount = money(req.body.proposedAmount);
     const message = String(req.body.message || "").trim().slice(0, 2000);
+    const proposedItemImagePath = req.file ? "/uploads/listings/" + req.file.filename : null;
 
     if (!["existing_listing", "proposed_item"].includes(responseType) ||
         !["sale", "exchange", "donation"].includes(fulfillmentType) || proposedAmount === undefined) {
@@ -176,12 +178,13 @@ router.post("/:id/respond", asyncHandler(async (req, res) => {
     await db.execute(
         "INSERT INTO request_responses " +
         "(request_listing_id, responder_user_id, response_type, offered_listing_id, " +
-        "proposed_item_title, proposed_item_description, proposed_item_condition, " +
-        "fulfillment_type, proposed_amount, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "proposed_item_title, proposed_item_description, proposed_item_condition, proposed_item_image_path, " +
+        "fulfillment_type, proposed_amount, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         [requestId, req.session.user.userId, responseType, offeredListingId,
          responseType === "proposed_item" ? proposedTitle : null,
          responseType === "proposed_item" ? proposedDescription : null,
          responseType === "proposed_item" ? proposedCondition : null,
+         responseType === "proposed_item" ? proposedItemImagePath : null,
          fulfillmentType, fulfillmentType === "sale" ? proposedAmount : null, message || null]
     );
     res.redirect("/requests/" + requestId + "?responded=1");
