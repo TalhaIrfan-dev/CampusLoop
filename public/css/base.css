@@ -96,17 +96,44 @@ textarea {
     color: var(--orange);
 }
 
-/* Shared buttons */
+/* Shared button system */
 .btn {
-    min-height: 42px;
-    padding: 0 18px;
-    border-radius: 8px;
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 21px;
+    border: 1px solid transparent;
+    border-radius: 10px;
     font-size: 14px;
-    font-weight: 600;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: 0.1px;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 .btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(217, 130, 69, 0.2);
+}
+
+.btn:disabled,
+.btn[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
     transform: none;
 }
 
@@ -114,36 +141,66 @@ textarea {
     color: #FFFFFF;
     background: var(--navy);
     border-color: var(--navy);
-    box-shadow: none;
+    box-shadow: 0 4px 10px rgba(32, 54, 80, 0.16);
 }
 
 .btn-primary:hover {
     color: #FFFFFF;
     background: var(--navy-dark);
+    border-color: var(--navy-dark);
+    box-shadow: 0 6px 14px rgba(32, 54, 80, 0.2);
 }
 
 .btn-outline {
     color: var(--navy);
     background: #FFFFFF;
-    border-color: var(--line);
+    border-color: #D5DCE4;
+    box-shadow: 0 1px 2px rgba(23, 40, 61, 0.04);
 }
 
 .btn-outline:hover {
-    background: #F3F5F7;
-    border-color: #C9D0D8;
+    color: var(--navy-dark);
+    background: #F6F8FA;
+    border-color: #AEBBC9;
+}
+
+.btn-danger {
+    color: #FFFFFF;
+    background: #B93838;
+    border-color: #B93838;
+    box-shadow: 0 4px 10px rgba(185, 56, 56, 0.13);
+}
+
+.btn-danger:hover {
+    color: #FFFFFF;
+    background: #982D2D;
+    border-color: #982D2D;
 }
 
 .btn-quiet {
     color: var(--navy);
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
 }
 
 .btn-quiet:hover {
     color: var(--orange);
+    background: #F9EEE6;
 }
 
 .btn-white {
     color: var(--navy);
     background: #FFFFFF;
+    border-color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 680px) {
+    .btn {
+        min-height: 44px;
+        padding: 0 17px;
+    }
 }
 
 /* Headings and common text */
