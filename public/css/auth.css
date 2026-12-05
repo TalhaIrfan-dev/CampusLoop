@@ -174,9 +174,7 @@
 
 .auth-card .btn-full {
     width: 100%;
-    min-height: 45px;
-    border-radius: 7px;
-    font-size: 13px;
+    min-height: 46px;
 }
 
 /* Account switch */
