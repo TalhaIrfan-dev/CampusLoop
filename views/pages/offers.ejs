@@ -16,6 +16,7 @@
             <small><%= view === 'incoming' ? 'From ' + offer.buyer_name : 'Seller: ' + offer.seller_name %></small>
             <% if (offer.proposed_amount !== null) { %><small>Proposed amount: PKR <%= Number(offer.proposed_amount).toLocaleString('en-PK') %></small><% } %>
             <% if (offer.offered_listing_title || offer.offered_item_title) { %><small>Exchange item: <%= offer.offered_listing_title || offer.offered_item_title %></small><% } %>
+            <% if (offer.offered_item_image_path) { %><a href="<%= offer.offered_item_image_path %>" target="_blank" rel="noopener"><img class="wanted-item-image" src="<%= offer.offered_item_image_path %>" alt="Offered exchange item"></a><% } %>
             <% if (offer.message) { %><small><%= offer.message %></small><% } %>
             <small>Status: <strong><%= offer.status %></strong></small>
             <% if (view === 'incoming' && offer.status === 'pending') { %>
