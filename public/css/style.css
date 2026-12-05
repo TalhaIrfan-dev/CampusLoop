@@ -2355,3 +2355,16 @@ body {
 .site-header .nav-actions > form {
   order: 2;
 }
+
+
+/* White Log out button on the navy sidebar */
+.site-header .nav-actions > form .btn {
+  color: #163a5f;
+  border-color: #ffffff;
+  background: #ffffff;
+}
+.site-header .nav-actions > form .btn:hover {
+  color: #102a43;
+  border-color: #e8f2fb;
+  background: #e8f2fb;
+}
