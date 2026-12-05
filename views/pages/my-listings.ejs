@@ -30,18 +30,24 @@
                             <% } %>
                         </a>
                         <div class="my-listing-content">
-                            <span class="product-category"><%= listing.category %> · <%= listing.listing_type %></span>
+                            <span class="product-category"><%= listing.category %> · <%= listing.listing_type === 'request' ? 'item request' : listing.listing_type %></span>
                             <h2><a href="/product-detail/<%= listing.listing_id %>"><%= listing.title %></a></h2>
-                            <p class="my-listing-meta"><%= listing.condition %> ·
-                                <%= listing.listing_type === 'sell' ? 'Rs. ' + Number(listing.price).toLocaleString('en-PK') : listing.listing_type === 'exchange' ? 'Exchange' : 'Free' %>
+                            <p class="my-listing-meta"><%= listing.condition || 'Condition flexible' %> ·
+                                <%= listing.listing_type === 'request' ? (listing.request_budget === null ? 'Budget flexible' : 'Budget up to PKR ' + Number(listing.request_budget).toLocaleString('en-PK')) : listing.listing_type === 'sell' ? 'Rs. ' + Number(listing.price).toLocaleString('en-PK') : listing.listing_type === 'exchange' ? 'Exchange' : 'Free' %>
                             </p>
                             <span class="listing-status status-<%= listing.status %>"><%= listing.status %></span>
                             <div class="my-listing-actions">
-                                <a class="btn btn-outline" href="/my-listings/<%= listing.listing_id %>/edit">Edit</a>
-                                <form method="POST" action="/my-listings/<%= listing.listing_id %>/delete"
-                                      onsubmit="return confirm('Are you sure you want to delete this listing?');">
-                                    <button class="btn btn-danger" type="submit">Delete</button>
-                                </form>
+                                <% if (listing.listing_type === 'request') { %>
+                                    <a class="btn btn-outline" href="/requests/<%= listing.listing_id %>">View responses</a>
+                                <% } else if (listing.status === 'active') { %>
+                                    <a class="btn btn-outline" href="/my-listings/<%= listing.listing_id %>/edit">Edit</a>
+                                <% } %>
+                                <% if (listing.status === 'active') { %>
+                                    <form method="POST" action="/my-listings/<%= listing.listing_id %>/delete"
+                                          onsubmit="return confirm('Remove this listing from the marketplace?');">
+                                        <button class="btn btn-danger" type="submit">Remove</button>
+                                    </form>
+                                <% } %>
                             </div>
                         </div>
                     </article>
