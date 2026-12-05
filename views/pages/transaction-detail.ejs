@@ -9,20 +9,12 @@
 <p><strong>Buyer / requester:</strong> <%= transaction.buyer_name %></p><p><strong>Seller / responder:</strong> <%= transaction.seller_name %></p>
 <p><strong>Type:</strong> <%= transaction.transaction_type %></p>
 <p><strong>Agreed amount:</strong> <%= transaction.agreed_amount === null ? 'Not applicable' : 'PKR ' + Number(transaction.agreed_amount).toLocaleString('en-PK') %></p>
-<p><strong>Fulfillment:</strong> <%= transaction.fulfillment_method %></p>
+<p><strong>Contact shared by:</strong> <%= transaction.contact_provided_by === transaction.buyer_user_id ? transaction.buyer_name : transaction.seller_name %></p>
+<p><strong>Contact method:</strong> <%= transaction.contact_method || 'Not recorded for this older transaction' %></p>
+<p><strong>Contact information:</strong> <%= transaction.contact_value || 'Not recorded for this older transaction' %></p>
+<% if (transaction.conversation_id) { %><a class="btn btn-primary" href="/messages/<%= transaction.conversation_id %>">Open conversation</a><% } %>
 </section>
 <% if (transaction.status === 'pending' || transaction.status === 'in_progress') { %>
-<section class="content-panel" style="margin-top:24px"><h2>Fulfillment method</h2>
-<form method="POST" action="/transactions/<%= transaction.transaction_id %>/fulfillment">
-    <div class="form-group"><label for="fulfillment-method">Choose how the item will be handed over</label>
-        <select id="fulfillment-method" name="fulfillmentMethod" required>
-            <option value="pickup" <%= transaction.fulfillment_method === 'pickup' ? 'selected' : '' %>>Personal pickup</option>
-            <option value="delivery" <%= transaction.fulfillment_method === 'delivery' ? 'selected' : '' %>>Delivery</option>
-        </select>
-    </div>
-    <button class="btn btn-outline" type="submit">Save fulfillment method</button>
-</form>
-</section>
 <section class="content-panel" style="margin-top:24px"><h2>Update transaction</h2>
 <% if (transaction.status === 'pending') { %><form method="POST" action="/transactions/<%= transaction.transaction_id %>/status"><input type="hidden" name="status" value="in_progress"><button class="btn btn-primary" type="submit">Mark as in progress</button></form><% } %>
 <% if (isBuyer && transaction.status === 'in_progress') { %><form method="POST" action="/transactions/<%= transaction.transaction_id %>/status"><input type="hidden" name="status" value="completed"><button class="btn btn-primary" type="submit">Confirm completion</button></form><% } %>
