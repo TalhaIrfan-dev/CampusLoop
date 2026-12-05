@@ -215,7 +215,9 @@ Configure your MySQL credentials and session secret.
 - Start MySQL Server.
 - Open MySQL Workbench.
 - Create the CampusLoop database.
-- Execute the database schema scripts available in the `database/` directory.
+- For a fresh database, execute `database/database_schema.sql`.
+- For an existing database that already has Migration 002 applied, back up the database and execute `database/migrations/003_optional_item_and_chat_images.sql` once.
+- Do not rerun migrations that have already been applied.
 
 ### 5. Start the Application
 
