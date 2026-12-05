@@ -35,12 +35,10 @@
 
         <form class="marketplace-form" action="/marketplace" method="GET">
             <div class="search-panel">
-                <label class="search-field">
-                    <input type="search" name="search"
-                           value="<%= filters.search %>"
-                           placeholder="Search books, calculators, hostel items..."
-                           aria-label="Search listings">
-                </label>
+                <input class="search-input" type="search" name="search"
+                       value="<%= filters.search %>"
+                       placeholder="Search books, calculators, hostel items..."
+                       aria-label="Search listings">
 
                 <label class="select-field">
                     <span class="sr-only">Category</span>
