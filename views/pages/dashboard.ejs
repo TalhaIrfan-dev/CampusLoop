@@ -13,61 +13,9 @@
 
 <body class="dashboard-body">
 
-    <div class="dashboard-layout">
+    <%- include('../partials/navbar', { activePage: 'dashboard', showLogin: false, showSignup: false, showCreateListing: true }) %>
 
-        <!-- Sidebar -->
-        <aside class="dashboard-sidebar">
-
-            <a class="dashboard-brand" href="/">
-                <img src="/assets/icons/campusloop-logo.png" alt="CampusLoop logo">
-            </a>
-
-            <div class="sidebar-section">
-                <span class="sidebar-label">MENU</span>
-
-                <nav class="sidebar-nav">
-                    <a href="/dashboard" class="sidebar-link active" aria-current="page">
-                        <span class="sidebar-icon">▦</span>
-                        Dashboard
-                    </a>
-
-                    <a href="/marketplace" class="sidebar-link">
-                        <span class="sidebar-icon">⌕</span>
-                        Marketplace
-                    </a>
-
-                    <a href="/my-listings" class="sidebar-link">
-                        <span class="sidebar-icon">▤</span>
-                        My Listings
-                    </a>
-
-                    <a href="/add-listing" class="sidebar-link">
-                        <span class="sidebar-icon">＋</span>
-                        Add Listing
-                    </a>
-                </nav>
-            </div>
-
-            <div class="sidebar-bottom">
-
-                <a href="/" class="sidebar-link">
-                    <span class="sidebar-icon">⌂</span>
-                    Back to Home
-                </a>
-
-                <form action="/auth/logout" method="POST" class="sidebar-logout-form">
-                    <button type="submit" class="sidebar-link sidebar-logout">
-                        <span class="sidebar-icon">↪</span>
-                        Log out
-                    </button>
-                </form>
-
-            </div>
-
-        </aside>
-
-        <!-- Main Dashboard -->
-        <main class="dashboard-main">
+    <main class="dashboard-main">
 
             <div class="dashboard-topbar">
                 <div>
@@ -299,9 +247,7 @@
                 <p>Campus marketplace for students.</p>
             </footer>
 
-        </main>
-
-    </div>
+    </main>
 
 </body>
 </html>
