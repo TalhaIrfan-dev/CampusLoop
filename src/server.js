@@ -370,12 +370,13 @@ app.post("/add-listing", requireAuth, upload.fields([{ name: "itemImage", maxCou
         await db.execute(
             `INSERT INTO listings
                 (user_id, title, category, \`condition\`, description, listing_type,
-                 price, weight_kg, item_size, is_fragile, image_path)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                 price, weight_kg, item_size, is_fragile, image_path, wanted_item_description, wanted_item_image_path)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 req.session.user.userId, v.title, v.category, v.condition,
                 v.description, v.listingType, v.itemPrice, v.itemWeight,
-                v.itemSize, v.fragile, imagePath
+                v.itemSize, v.fragile, imagePath,
+                v.listingType === "exchange" ? (v.wantedItemDescription || null) : null, wantedImagePath
             ]
         );
         return res.redirect("/marketplace?listing=created");
@@ -608,7 +609,7 @@ io.on("connection", (socket) => {
             }
 
             const [saved] = await db.execute(
-                "SELECT m.message_id, m.conversation_id, m.sender_user_id, m.message_text, " +
+                "SELECT m.message_id, m.conversation_id, m.sender_user_id, m.message_text, m.message_type, " +
                 "m.created_at, u.full_name AS sender_name FROM messages m " +
                 "JOIN users u ON u.user_id = m.sender_user_id WHERE m.message_id = ?",
                 [messageId]
