@@ -210,6 +210,12 @@ async function changeTransactionStatus(transactionId, actorId, nextStatus, note 
             if (responseRows.length) offeredListingId = responseRows[0].offered_listing_id;
         }
 
+        await lockRelatedListings(connection, [
+            transaction.listing_id,
+            transaction.request_listing_id,
+            offeredListingId
+        ]);
+
         await connection.execute(
             "UPDATE transactions SET status = ? WHERE transaction_id = ?",
             [nextStatus, transactionId]
@@ -263,23 +269,33 @@ async function changeTransactionStatus(transactionId, actorId, nextStatus, note 
 
 async function changeFulfillmentMethod(transactionId, actorId, method) {
     if (!["pickup", "delivery"].includes(method)) throw httpError(400, "Choose pickup or delivery.");
-    const [rows] = await db.execute(
-        "SELECT buyer_user_id, seller_user_id, status FROM transactions WHERE transaction_id = ?",
-        [transactionId]
-    );
-    if (!rows.length) throw httpError(404, "Transaction not found.");
-    const transaction = rows[0];
-    if (Number(transaction.buyer_user_id) !== Number(actorId) &&
-        Number(transaction.seller_user_id) !== Number(actorId)) {
-        throw httpError(403, "You are not a participant in this transaction.");
+    const connection = await db.getConnection();
+    try {
+        await connection.beginTransaction();
+        const [rows] = await connection.execute(
+            "SELECT buyer_user_id, seller_user_id, status FROM transactions WHERE transaction_id = ? FOR UPDATE",
+            [transactionId]
+        );
+        if (!rows.length) throw httpError(404, "Transaction not found.");
+        const transaction = rows[0];
+        if (Number(transaction.buyer_user_id) !== Number(actorId) &&
+            Number(transaction.seller_user_id) !== Number(actorId)) {
+            throw httpError(403, "You are not a participant in this transaction.");
+        }
+        if (!["pending", "in_progress"].includes(transaction.status)) {
+            throw httpError(409, "Fulfillment can no longer be changed.");
+        }
+        await connection.execute(
+            "UPDATE transactions SET fulfillment_method = ? WHERE transaction_id = ?",
+            [method, transactionId]
+        );
+        await connection.commit();
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
     }
-    if (!["pending", "in_progress"].includes(transaction.status)) {
-        throw httpError(409, "Fulfillment can no longer be changed.");
-    }
-    await db.execute(
-        "UPDATE transactions SET fulfillment_method = ? WHERE transaction_id = ?",
-        [method, transactionId]
-    );
 }
 
 module.exports = {
