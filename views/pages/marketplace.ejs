@@ -61,51 +61,54 @@
                 <aside class="filter-panel">
                     <div class="filter-title">
                         <h2>Filters</h2>
-                        <a href="/marketplace">Reset</a>
                     </div>
 
-                    <div class="filter-group">
-                        <h3>Listing type</h3>
-                        <label>
-                            <input type="radio" name="listingType" value=""
-                                   <%= !filters.listingType ? 'checked' : '' %>>
-                            All types
-                        </label>
-                        <label>
-                            <input type="radio" name="listingType" value="sell"
-                                   <%= filters.listingType === 'sell' ? 'checked' : '' %>>
-                            For sale
-                        </label>
-                        <label>
-                            <input type="radio" name="listingType" value="exchange"
-                                   <%= filters.listingType === 'exchange' ? 'checked' : '' %>>
-                            Exchange
-                        </label>
-                        <label>
-                            <input type="radio" name="listingType" value="donate"
-                                   <%= filters.listingType === 'donate' ? 'checked' : '' %>>
-                            Free / donation
-                        </label>
-                    </div>
-
-                    <div class="filter-group">
-                        <h3>Condition</h3>
-                        <label>
-                            <input type="radio" name="condition" value=""
-                                   <%= !filters.condition ? 'checked' : '' %>>
-                            Any condition
-                        </label>
-                        <% ['Like new', 'Good', 'Usable'].forEach(condition => { %>
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <h3>Listing type</h3>
                             <label>
-                                <input type="radio" name="condition" value="<%= condition %>"
-                                       <%= filters.condition === condition ? 'checked' : '' %>>
-                                <%= condition %>
+                                <input type="radio" name="listingType" value=""
+                                       <%= !filters.listingType ? 'checked' : '' %>>
+                                All types
                             </label>
-                        <% }) %>
+                            <label>
+                                <input type="radio" name="listingType" value="sell"
+                                       <%= filters.listingType === 'sell' ? 'checked' : '' %>>
+                                For sale
+                            </label>
+                            <label>
+                                <input type="radio" name="listingType" value="exchange"
+                                       <%= filters.listingType === 'exchange' ? 'checked' : '' %>>
+                                Exchange
+                            </label>
+                            <label>
+                                <input type="radio" name="listingType" value="donate"
+                                       <%= filters.listingType === 'donate' ? 'checked' : '' %>>
+                                Free / donation
+                            </label>
+                        </div>
+                        <a class="btn btn-primary filter-action" href="/marketplace">Reset</a>
                     </div>
 
-                    <button class="btn btn-primary btn-full filter-apply" type="submit">Apply filters</button>
-                </aside>
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <h3>Condition</h3>
+                            <label>
+                                <input type="radio" name="condition" value=""
+                                       <%= !filters.condition ? 'checked' : '' %>>
+                                Any condition
+                            </label>
+                            <% ['Like new', 'Good', 'Usable'].forEach(condition => { %>
+                                <label>
+                                    <input type="radio" name="condition" value="<%= condition %>"
+                                           <%= filters.condition === condition ? 'checked' : '' %>>
+                                    <%= condition %>
+                                </label>
+                            <% }) %>
+                        </div>
+                        <button class="btn btn-primary filter-action" type="submit">Apply filters</button>
+                    </div>
+                </aside>        </aside>
 
                 <section class="listing-area">
                     <div class="listing-toolbar">
