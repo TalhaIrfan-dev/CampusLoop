@@ -1,6 +1,7 @@
 const express = require("express");
 const db = require("../config/db");
 const imageUpload = require("../config/imageUpload");
+const { sendRequestResponseNotification } = require("../services/emailService");
 
 const router = express.Router();
 const CATEGORIES = ["Books", "Electronics", "Study supplies", "Hostel & home", "Other"];
@@ -130,7 +131,8 @@ router.post("/:id/respond", imageUpload.single("proposedItemImage"), asyncHandle
     const requestId = positiveId(req.params.id);
     if (!requestId) return res.status(404).send("Request not found.");
     const [requests] = await db.execute(
-        "SELECT listing_id, user_id, status FROM listings WHERE listing_id = ? AND listing_type = 'request'",
+        "SELECT l.listing_id, l.user_id, l.status, l.title, u.full_name AS owner_name, u.email AS owner_email " +
+        "FROM listings l JOIN users u ON u.user_id = l.user_id WHERE l.listing_id = ? AND l.listing_type = 'request'",
         [requestId]
     );
     if (!requests.length || requests[0].status !== "active") {
@@ -187,6 +189,12 @@ router.post("/:id/respond", imageUpload.single("proposedItemImage"), asyncHandle
          responseType === "proposed_item" ? proposedItemImagePath : null,
          fulfillmentType, fulfillmentType === "sale" ? proposedAmount : null, message || null]
     );
+    void sendRequestResponseNotification({
+        to: requests[0].owner_email,
+        recipientName: requests[0].owner_name,
+        senderName: req.session.user.fullName || "A CampusLoop student",
+        requestTitle: requests[0].title
+    });
     res.redirect("/requests/" + requestId + "?responded=1");
 }));
 
