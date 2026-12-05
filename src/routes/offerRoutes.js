@@ -119,6 +119,8 @@ router.post("/offers/:id/reject", requireAuth, asyncHandler(async (req, res) => 
 
 router.use((error, req, res, next) => {
     console.error("Offer workflow error:", error);
+    if (error.code === "LIMIT_FILE_SIZE") return res.status(400).send("Image size must not exceed 5 MB.");
+    if (error.message && error.message.includes("Only JPG, PNG, and WEBP")) return res.status(400).send(error.message);
     if (res.headersSent) return next(error);
     res.status(error.status || 500).send(error.status ? error.message : "Unable to process this offer.");
 });
