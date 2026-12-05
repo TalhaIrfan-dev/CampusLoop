@@ -21,14 +21,18 @@ async function decideResponse(req, res, accept) {
         await connection.beginTransaction();
         // Lock the request listing first to serialize decisions for its responses.
         const [referenceRows] = await connection.execute(
-            "SELECT request_listing_id FROM request_responses WHERE response_id = ?",
+            "SELECT request_listing_id, offered_listing_id FROM request_responses WHERE response_id = ?",
             [responseId]
         );
         if (!referenceRows.length) throw Object.assign(new Error("Request response not found."), { status: 404 });
-        await connection.execute(
-            "SELECT listing_id FROM listings WHERE listing_id = ? FOR UPDATE",
-            [referenceRows[0].request_listing_id]
-        );
+        const listingLocks = [referenceRows[0].request_listing_id, referenceRows[0].offered_listing_id]
+            .filter(Boolean).map(Number).sort((a, b) => a - b);
+        for (const listingId of listingLocks) {
+            await connection.execute(
+                "SELECT listing_id FROM listings WHERE listing_id = ? FOR UPDATE",
+                [listingId]
+            );
+        }
         const [rows] = await connection.execute(
             "SELECT rr.*, r.user_id AS requester_user_id, r.title AS request_title, " +
             "r.status AS request_status, r.listing_id AS request_id " +
