@@ -8,7 +8,7 @@
         <div class="page-heading"><div><span class="eyebrow">Student-to-student requests</span>
             <h1>Items students <span>need.</span></h1><p>Have something useful? Respond to a request and help another student.</p></div>
             <a class="btn btn-primary" href="/requests/new">+ Create request</a></div>
-        <% if (typeof query !== 'undefined' && query.created) { %><p class="market-notice">Your request has been published.</p><% } %>
+        <% if (created) { %><p class="market-notice">Your request has been published.</p><% } %>
         <form class="marketplace-form" action="/requests" method="GET">
             <div class="search-panel">
                 <label class="search-field"><span aria-hidden="true">⌕</span>
