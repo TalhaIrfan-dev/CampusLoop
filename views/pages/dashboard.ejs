@@ -110,28 +110,28 @@
             <article class="dashboard-stat">
                 <span class="stat-icon">▣</span>
                 <small>Active listings</small>
-                <strong>0</strong>
+                <strong><%= stats.activeListings %></strong>
                 <span class="stat-caption">Your active items</span>
             </article>
 
             <article class="dashboard-stat">
                 <span class="stat-icon">↔</span>
                 <small>Active offers</small>
-                <strong>0</strong>
+                <strong><%= stats.activeOffers %></strong>
                 <span class="stat-caption">Offers to review</span>
             </article>
 
             <article class="dashboard-stat">
                 <span class="stat-icon">✓</span>
                 <small>Completed</small>
-                <strong>0</strong>
+                <strong><%= stats.completed %></strong>
                 <span class="stat-caption">Successful transactions</span>
             </article>
 
             <article class="dashboard-stat">
                 <span class="stat-icon">♻</span>
                 <small>Items reused</small>
-                <strong>0</strong>
+                <strong><%= stats.reused %></strong>
                 <span class="stat-caption">Items given a new home</span>
             </article>
 
@@ -225,14 +225,24 @@
                     <span class="small-muted">Recent</span>
                 </div>
 
-                <div class="timeline-item">
-                    <span class="timeline-dot"></span>
-
-                    <div>
-                        <strong>No transaction activity</strong>
-                        <p>Your offers and completed transactions will appear here.</p>
+                <% if (recentTransactions.length) { %>
+                    <% recentTransactions.forEach(transaction => { %>
+                        <div class="timeline-item">
+                            <span class="timeline-dot"></span>
+                            <div>
+                                <strong><a href="/transactions/<%= transaction.transaction_id %>"><%= transaction.item_title_snapshot %></a></strong>
+                                <p><%= transaction.transaction_type %> · <%= transaction.status %></p>
+                                <small><%= new Date(transaction.updated_at).toLocaleDateString('en-PK') %></small>
+                            </div>
+                        </div>
+                    <% }) %>
+                    <a class="text-link" href="/transactions">View all transactions →</a>
+                <% } else { %>
+                    <div class="timeline-item"><span class="timeline-dot"></span>
+                        <div><strong>No transaction activity</strong>
+                            <p>Your offers and completed transactions will appear here.</p></div>
                     </div>
-                </div>
+                <% } %>
 
             </section>
 
