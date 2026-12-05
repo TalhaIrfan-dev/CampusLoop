@@ -429,7 +429,7 @@ app.get("/my-listings/:id/edit", requireAuth, async (req, res) => {
 app.post("/my-listings/:id/edit", requireAuth, upload.fields([{ name: "itemImage", maxCount: 1 }, { name: "wantedItemImage", maxCount: 1 }]), async (req, res) => {
     const listingId = Number(req.params.id);
     if (!Number.isSafeInteger(listingId) || listingId <= 0) {
-        removeUploadedFile(req.file);
+        (req.files?.itemImage || []).concat(req.files?.wantedItemImage || []).forEach(removeUploadedFile);
         return res.status(404).send("Listing not found.");
     }
 
