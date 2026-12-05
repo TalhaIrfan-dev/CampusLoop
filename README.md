@@ -1,279 +1,507 @@
-# CampusLoop ♻️
-### University Peer-to-Peer Marketplace with Smart Delivery
+# CampusLoop
 
-CampusLoop is a university-focused peer-to-peer marketplace designed to connect students within a campus community. It provides a platform where students can buy, sell, exchange, donate, and discover useful items from other students.
+**A campus-only peer-to-peer marketplace for students**
 
-The project aims to encourage reuse, reduce waste, and make student-to-student transactions more organized and accessible.
+CampusLoop helps students in the same university community buy, sell, exchange, donate, and request useful items. It supports student accounts, item listings, offers and request responses, transaction workflows, and private messaging.
 
-One of its distinguishing concepts is a **Smart Delivery Recommendation System**, which aims to recommend suitable delivery methods based on item characteristics and delivery requirements.
-
----
-
-## 🎯 Project Objectives
-
-- Create a centralized marketplace for university students.
-- Facilitate buying, selling, exchanging, and donating items.
-- Make it easier for students to discover items they need.
-- Introduce a smart, rule-based delivery recommendation mechanism.
-- Encourage reuse and circulation of useful products within the campus community.
-- Provide a convenient and user-friendly experience.
+The project is built with Node.js, Express, EJS, and MySQL.
 
 ---
 
-## ✨ Project Features
+## Table of contents
 
-CampusLoop is being developed incrementally. The following features represent the current implementation and planned functionality.
-
-### Implemented Features
-
-- **Student Authentication:** Student registration, login, password hashing, session management, and logout.
-- **Student Dashboard:** Display personalized information for the authenticated student.
-- **Campus Marketplace:** Browse dynamically loaded listings from the database.
-- **Product Listings:** Create, view, edit, and delete marketplace listings.
-- **Search & Filtering:** Search products and filter listings by category, listing type, and condition.
-- **Sorting:** Sort marketplace listings by relevant criteria, including price and listing date.
-- **Product Details:** View detailed item information and seller details.
-- **My Listings:** View and manage listings created by the currently logged-in student.
-- **Item Requests:** Publish requests for needed items, browse active requests, and respond using an existing listing or a proposed item.
-- **Offers:** Submit purchase, exchange, and donation offers; view sent and incoming offers; accept or reject incoming offers.
-- **Transaction Management:** Automatically create transactions from accepted offers or request responses, reserve related listings, select pickup or delivery, update transaction status, and view status history.
-- **Dashboard Activity:** Display live listing, offer, completed transaction, and reuse counts with recent transaction activity.
-- **Image Uploads:** Upload and store listing images using Multer.
-- **Protected Routes:** Restrict access to private pages and enforce listing ownership.
-
-### Planned Features
-
-- **Smart Delivery Recommendation:** Suggest suitable delivery options based on item and delivery requirements.
-- **Delivery Management:** Manage delivery assignments and status updates.
-- **Enhanced User Dashboard:** Display relevant marketplace and transaction activities.
-- **Role-Based Access:** Provide appropriate interfaces and functionality for different user roles.
-
-The planned features will be refined during requirement analysis and subsequent development phases.
+- [Features](#features)
+- [Technology stack](#technology-stack)
+- [Requirements](#requirements)
+- [Get the project](#1-get-the-project)
+- [Install dependencies](#2-install-dependencies)
+- [Create and configure the database](#3-create-and-configure-the-database)
+- [Configure environment variables](#4-configure-environment-variables)
+- [Run CampusLoop](#5-run-campusloop)
+- [Create your student account](#6-create-your-student-account)
+- [Important routes](#important-routes)
+- [Project structure](#project-structure)
+- [Database migrations](#database-migrations)
+- [Marketplace not loading?](#marketplace-not-loading)
+- [Common setup problems](#common-setup-problems)
+- [Testing](#testing)
+- [Email notifications (optional)](#email-notifications-optional)
+- [Team](#team)
 
 ---
 
-## 🎨 Design Direction
+## Features
 
-CampusLoop follows a **Modern Green** visual design direction.
+### Student accounts
+- Student registration and login.
+- Password hashing and session-based authentication.
+- Logout and protected student pages.
 
-The design focuses on a clean, minimal, friendly, and professional user experience.
+### Marketplace
+- Browse active student listings.
+- Search by item title, description, or category.
+- Filter by category, listing type, and condition.
+- Sort by newest or price.
+- View listing details and seller information.
+- Create, edit, and remove your own active listings.
+- Upload listing images (JPG, PNG, WEBP; up to 5 MB).
 
-| Design Element | Selection |
+### Listing types
+- Sell
+- Exchange
+- Donate
+- Request an item
+
+Exchange listings can optionally include details and a reference image of the item the student would like in return.
+
+### Requests and offers
+- Publish an item request with an optional budget.
+- Respond using an existing listing or a proposed item.
+- Include optional proposed-item images.
+- Submit, view, accept, and reject offers.
+
+### Transactions and private chat
+- Accepting an offer or request response creates a transaction.
+- Transaction participants can view and update their transaction.
+- Private conversation is available for accepted transactions.
+- Text and image messages are stored and shared with the transaction participants.
+- Chat image uploads support JPG, PNG, and WEBP up to 5 MB.
+- Chat images are stored outside the public directory and served through an authenticated route.
+- The buyer/requester can confirm completion.
+
+### Email notifications (optional)
+When SMTP is configured, students receive email notifications for new offers, request responses, and messages from the other transaction participant. Email notifications are optional; the core application works without SMTP.
+
+> **Current scope note:** Physical delivery, rider assignment, live tracking, and the Smart Delivery Recommendation concept are not part of the current working MVP. Students arrange item handover themselves through the transaction chat.
+
+---
+
+## Technology stack
+
+| Area | Technology |
 |---|---|
-| Theme | Modern Green |
-| Primary Color | Forest Green (`#176B50`) |
-| Background | Off White (`#F8F9F6`) |
-| Typography | Poppins and Inter |
-| Design Style | Clean and Minimal |
-| Layout | Responsive and reusable components |
-
-The visual identity reflects sustainability, resource circulation, and the university community.
-
----
-
-## 🛠️ Technology Stack
-
-CampusLoop uses the following technologies:
-
-| Layer | Technology | Purpose |
-|---|---|---|
-| Frontend | HTML5 | Page structure |
-| Frontend | CSS3 | Styling and responsive layouts |
-| Frontend | JavaScript (ES6+) | Client-side functionality |
-| Templating | EJS | Dynamic page rendering |
-| Backend | Node.js | Server-side runtime |
-| Backend | Express.js | Routing and application logic |
-| Database | MySQL | Relational data storage |
-| Database Tool | MySQL Workbench | Database management |
-| Authentication | bcrypt | Password hashing |
-| Session Management | express-session | User session handling |
-| File Uploads | Multer | Listing image uploads |
-| Configuration | dotenv | Environment variable management |
+| Runtime | Node.js |
+| Backend | Express.js |
+| Page templates | EJS |
+| Frontend | HTML, CSS, JavaScript |
+| Database | MySQL |
+| Database driver | mysql2 |
+| Authentication | bcrypt, express-session |
+| Image uploads | Multer |
+| Real-time chat | Socket.IO |
+| Email | Nodemailer (SMTP) |
+| Configuration | dotenv |
 
 ---
 
-## 👥 Team Members
+## Requirements
 
-| Member | Role |
-|---|---|
-| Talha Irfan | Project Development |
-| Muhammad Waleed | Project Development |
+Install the following before running the project:
 
-Both members collaborate throughout the development lifecycle, including planning, implementation, testing, and documentation.
+1. **Node.js 18 or later** (an active LTS version is recommended).
+2. **npm** (installed with Node.js).
+3. **MySQL Server 8 or compatible MySQL installation**.
+4. A database client such as **MySQL Workbench**.
+5. **Git**.
 
----
+Check your installations:
 
-## 📂 Project Structure
-
-CampusLoop follows a modular project structure to maintain separation of concerns and make development easier to manage.
-
-```text
-CampusLoop/
-│
-├── README.md
-├── LICENSE
-├── .gitignore
-├── .env.example
-├── package.json
-├── package-lock.json
-│
-│
-├── src/
-│   ├── config/
-│   │   └── db.js
-│   ├── routes/
-│   │   ├── requestRoutes.js
-│   │   ├── requestResponseRoutes.js
-│   │   ├── offerRoutes.js
-│   │   └── transactionRoutes.js
-│   ├── server.js
-│   ├── signup.js
-│   └── login.js
-│
-├── views/
-│   ├── pages/
-│   └── partials/
-│
-├── public/
-│   ├── css/
-│   ├── js/
-│   ├── assets/
-│   │   ├── images/
-│   │   └── icons/
-│   │
-│   └── uploads/
-│       └── listings/
-│
-├── database/
-│   ├── database_schema.sql
-│   └── migrations/
-│       └── 001_offers_requests_transactions.sql
-│
-├── scripts/
-│   └── validate.js
-│
-├── docs/
-│
-└── tests/
+```bash
+node --version
+npm --version
+git --version
 ```
 
-**Directory responsibilities:**
-
-- `config/` — Database connection and configuration.
-- `src/` — Backend application code, including server configuration and authentication routes.
-- `views/` — EJS templates, including application pages and reusable partials.
-- `public/` — Static frontend resources, stylesheets, browser-side JavaScript, and uploaded listing images.
-- `database/` — Database schemas, SQL scripts, and related resources.
-- `docs/` — Project documentation, requirements, diagrams, design decisions, and progress reports.
-- `tests/` — Test cases and testing-related resources.
-
-The structure will be expanded incrementally as development progresses.
-
-For more information about directory responsibilities and development conventions, see [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md).
+Make sure the MySQL service is running before starting CampusLoop.
 
 ---
 
-## ⚙️ Installation and Setup
+## 1. Get the project
 
-Follow these steps to run CampusLoop locally.
-
-### Prerequisites
-
-Make sure you have installed:
-
-- Node.js
-- npm
-- MySQL Server
-- MySQL Workbench
-
-### 1. Clone the Repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/TalhaIrfan-dev/CampusLoop.git
-```
-
-Navigate to the project directory:
-
-```bash
 cd CampusLoop
 ```
 
-### 2. Install Dependencies
+For the current development version, switch to the shared development branch:
+
+```bash
+git checkout feature/product-offers
+git pull origin feature/product-offers
+```
+
+If the branch has not been checked out locally yet, use:
+
+```bash
+git fetch origin
+git checkout -b feature/product-offers origin/feature/product-offers
+```
+
+Do not commit directly to `main` unless the team has agreed to do so.
+
+---
+
+## 2. Install dependencies
+
+From the project root (the folder containing `package.json`), run:
 
 ```bash
 npm install
 ```
 
-### 3. Configure Environment Variables
+This installs the project dependencies, including Express, EJS, MySQL, Socket.IO, Multer, Nodemailer, and Nodemon.
 
-Create a `.env` file in the project root using `.env.example` as a reference.
+If installation fails, check your internet connection and Node/npm versions, then run `npm install` again.
 
-Configure your MySQL credentials and session secret.
+---
 
-### 4. Configure the Database
+## 3. Create and configure the database
 
-- Start MySQL Server.
-- Open MySQL Workbench.
-- Create the CampusLoop database.
-- For a fresh database, execute `database/database_schema.sql`.
-- For an existing database that already has Migration 002 applied, back up the database and execute `database/migrations/003_optional_item_and_chat_images.sql` once.
-- Do not rerun migrations that have already been applied.
+### Fresh database (recommended for a new team member)
 
-### 5. Start the Application
+1. Start MySQL Server.
+2. Open MySQL Workbench and connect to your local MySQL instance.
+3. Open the file `database/database_schema.sql` from this repository.
+4. Execute the **entire SQL script**.
+5. Confirm that the database `campusloop_db` and its tables were created.
+
+The schema script creates and selects `campusloop_db`. It includes the current tables and columns required by the application, including the marketplace, offers, requests, transactions, conversations, and messages.
+
+### Existing database
+
+If you already have a CampusLoop database containing data, **do not execute the fresh schema or migrations blindly**. Back up the database first. Then check which migrations have already been applied and execute only the missing ones, in order:
+
+1. `database/migrations/001_offers_requests_transactions.sql`
+2. `database/migrations/002_persistent_chat_no_delivery.sql`
+3. `database/migrations/003_optional_item_and_chat_images.sql`
+
+Each migration is intended to be run once. Do not rerun an `ALTER TABLE ... ADD COLUMN` migration after its columns have already been added.
+
+### Check the marketplace columns
+
+The current marketplace query reads these columns from the `listings` table:
+
+- `wanted_item_description`
+- `wanted_item_image_path`
+
+They are included in the current fresh schema and are added to an older database by Migration 003. If your teammate's database was created before these fields were added, the marketplace can fail with a MySQL error such as `Unknown column 'l.wanted_item_description'`.
+
+To check the columns in MySQL Workbench:
+
+```sql
+USE campusloop_db;
+
+SHOW COLUMNS FROM listings LIKE 'wanted_item_description';
+SHOW COLUMNS FROM listings LIKE 'wanted_item_image_path';
+```
+
+If either column is missing, back up the database and apply Migration 003 **only if it has not already been applied**. Migration 003 also adds image-related fields used by offers, request responses, and chat.
+
+---
+
+## 4. Configure environment variables
+
+In the project root, create a file named `.env`.
+
+Copy the contents of `.env.example` into `.env`, then replace the example values with your own local configuration.
+
+Example for a local MySQL installation:
+
+```env
+PORT=3000
+
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=campusloop_db
+DB_PORT=3306
+
+SESSION_SECRET=replace_with_a_long_random_secret
+
+# Optional SMTP settings. Leave these out if email is not being configured.
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your_sender_email@gmail.com
+SMTP_PASS=your_16_character_app_password
+SMTP_FROM=CampusLoop <your_sender_email@gmail.com>
+```
+
+Important:
+- Use the MySQL username and password configured on **your own computer**.
+- If your MySQL server uses another port, update `DB_PORT`.
+- If your MySQL root account has no password, set `DB_PASSWORD=` (leave the value empty).
+- Use a long, private value for `SESSION_SECRET`.
+- The database name must match the database created by the schema: `campusloop_db`.
+- Never commit `.env` or share database passwords, session secrets, or SMTP app passwords.
+- SMTP variables are optional. The application can run without them.
+
+---
+
+## 5. Run CampusLoop
+
+Make sure MySQL is running and your `.env` file is configured.
+
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Open the application in your browser:
+Or start without Nodemon:
 
-```text
-http://localhost:3000
+```bash
+npm start
 ```
 
----
+When the server starts successfully, the terminal should show a message similar to:
 
-## 🚀 Project Development
+```text
+CampusLoop server running at http://localhost:3000
+```
 
-CampusLoop is being developed through a structured Software Development Life Cycle (SDLC), covering the following phases:
+Open this address in your browser:
 
-1. Requirement Analysis
-2. Project Planning
-3. System Design
-4. Implementation
-5. Testing and Quality Assurance
-6. Documentation and Finalization
+**http://localhost:3000**
 
-The project follows an iterative development approach, with activities, decisions, and progress documented throughout its development.
+Keep the terminal open while using the application. Press `Ctrl + C` to stop the server.
 
 ---
 
-## 📊 Project Documentation
+## 6. Create your student account
 
-Project-related documentation, including requirements, design documents, diagrams, testing records, and weekly progress reports, is maintained in the [`docs/`](docs/) directory.
+There are no shared demo credentials documented for this project.
 
-For information about repository organization, refer to [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md).
+1. Open `http://localhost:3000/signup`.
+2. Register using a name, email, student ID, department, and password.
+3. Accept the marketplace terms.
+4. After registration, open the login page.
+5. Log in using the email and password you registered.
 
----
-
-## 🎓 Academic Information
-
-This project is being developed as a semester project for the **Web Engineering** course as part of the **BS Software Engineering** program at **Sukkur IBA University**, Fall 2026.
-
-The project provides an opportunity to apply practical Web Engineering concepts through the development of a collaborative, real-world-inspired web application.
+To test student-to-student features such as offers and private chat, create two separate student accounts (for example, use two different browsers or one normal and one private/incognito window).
 
 ---
 
-**CampusLoop — Connecting students, circulating resources, and simplifying campus exchanges.** ♻️
+## Important routes
 
-## Email Notifications (SMTP)
+| Page / action | URL | Access |
+|---|---|---|
+| Home | `/` | Public |
+| Login | `/login` | Public |
+| Registration | `/signup` | Public |
+| Marketplace | `/marketplace` | Public |
+| Product details | `/product-detail/:id` | Public |
+| Student dashboard | `/dashboard` | Login required |
+| My listings | `/my-listings` | Login required |
+| Create listing | `/add-listing` | Login required |
+| Requests | `/requests` | Login required |
+| Incoming offers | `/offers/incoming` | Login required |
+| Sent offers | `/offers/sent` | Login required |
+| Transactions | `/transactions` | Login required |
+| Messages | `/messages` | Login required |
+| Logout | `POST /auth/logout` | Login required |
 
-CampusLoop sends email notifications to a student's registered email address when:
-- Another student submits an offer on one of their listings.
-- Another student responds to one of their item requests.
-- The other participant sends a text or image in a transaction chat.
+The marketplace page is public, but creating listings, submitting offers, responding to requests, transactions, and private messages require a student login.
 
-Email delivery uses Nodemailer and SMTP. Configure the following values in your local `.env` file (never commit real credentials):
+---
+
+## Project structure
+
+```text
+CampusLoop/
+├── database/
+│   ├── database_schema.sql
+│   └── migrations/
+│       ├── 001_offers_requests_transactions.sql
+│       ├── 002_persistent_chat_no_delivery.sql
+│       └── 003_optional_item_and_chat_images.sql
+├── docs/
+├── public/
+│   ├── assets/
+│   │   └── images/
+│   ├── css/
+│   ├── js/
+│   └── uploads/
+│       └── listings/
+├── scripts/
+│   └── validate.js
+├── src/
+│   ├── config/
+│   ├── routes/
+│   ├── services/
+│   ├── login.js
+│   ├── signup.js
+│   └── server.js
+├── storage/
+│   └── chat-images/       # Created automatically; private chat uploads
+├── tests/
+├── views/
+│   ├── pages/
+│   └── partials/
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
+```
+
+- `src/server.js`: Express application, public routes, marketplace routes, sessions, Socket.IO setup, and server startup.
+- `src/routes/`: Request, offer, transaction, and chat route handlers.
+- `src/services/`: Transaction and email service logic.
+- `src/config/`: MySQL and upload configuration.
+- `views/pages/`: EJS page templates.
+- `views/partials/`: Shared EJS components such as navigation and footer.
+- `public/`: Public CSS, JavaScript, brand assets, and listing images.
+- `storage/chat-images/`: Private chat image storage; created automatically by the application and should not be moved into `public/`.
+- `database/`: Fresh-install schema and one-time database migrations.
+
+---
+
+## Database migrations
+
+Migration files are for **existing databases**. A new developer who has just executed `database/database_schema.sql` does not need to run migrations 001–003 again.
+
+| Migration | Purpose |
+|---|---|
+| 001 | Adds request budget, offers, request responses, transactions, and transaction history |
+| 002 | Adds transaction contact details and persistent private conversations/messages; removes the old delivery-method field |
+| 003 | Adds optional wanted/offered/proposed item images and image-message fields |
+
+Always back up an existing database before applying a migration. Keep the database schema and application branch in sync.
+
+---
+
+## Marketplace not loading?
+
+If the homepage works but `/marketplace` displays **“Unable to load marketplace listings”**, the server is usually encountering a database query error. Follow these checks.
+
+### 1. Look at the server terminal
+
+Open `http://localhost:3000/marketplace` and read the terminal where `npm run dev` is running. The server logs the detailed error after:
+
+```text
+Marketplace error:
+```
+
+Share that full error with the project developer if the checks below do not solve it.
+
+### 2. Confirm the database connection settings
+
+Check that the `.env` file has the correct values:
+
+```env
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=campusloop_db
+DB_PORT=3306
+```
+
+Confirm MySQL is running and that the database exists.
+
+### 3. Confirm the current schema is installed
+
+Run in MySQL Workbench:
+
+```sql
+USE campusloop_db;
+SHOW TABLES;
+SHOW COLUMNS FROM listings;
+```
+
+The `listings` table must contain the columns used by the current marketplace query, including `wanted_item_description` and `wanted_item_image_path`. If these are missing from an older database, review the Migration 003 instructions above.
+
+### 4. Restart the application
+
+After correcting the database or `.env` settings, stop the server with `Ctrl + C` and start it again:
+
+```bash
+npm run dev
+```
+
+### 5. Send the exact error if it still fails
+
+Do not just report “marketplace not working.” Send:
+- The complete terminal error beginning with `Marketplace error:`.
+- The result of `SHOW COLUMNS FROM listings;`.
+- Your Node.js version from `node --version`.
+
+Do not send your real `.env` file or passwords.
+
+---
+
+## Common setup problems
+
+### `npm run dev` is not recognized
+
+Run `npm install` from the project root. Confirm that `package.json` is in the current folder.
+
+### Database connection error
+
+- Confirm MySQL Server is running.
+- Verify `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `DB_PORT`.
+- Confirm that `campusloop_db` exists.
+- Check that the MySQL account has permission to access the database.
+
+### `Unknown database 'campusloop_db'`
+
+Execute `database/database_schema.sql` in MySQL Workbench.
+
+### `Unknown column` or `Table doesn't exist`
+
+The database schema is older than the application branch. Back up the database, check the migration status, and apply only the missing migrations in order.
+
+### Port 3000 is already in use
+
+Stop the other process using port 3000, or set another available port in `.env`, for example:
+
+```env
+PORT=3001
+```
+
+Then open the matching URL, such as `http://localhost:3001`.
+
+### Listing images do not upload
+
+- Use JPG, PNG, or WEBP.
+- Keep each image at or below 5 MB.
+- Make sure the application can write to `public/uploads/listings/`.
+
+### Chat images do not appear
+
+Chat image files are private and are not served from the public uploads folder. Use the application route while logged in as one of the transaction participants. Do not manually move chat files into `public/`.
+
+---
+
+## Testing
+
+Run the repository validation script:
+
+```bash
+npm test
+```
+
+The current `npm test` script runs `node scripts/validate.js`. It performs the project's configured validation checks; it is not a substitute for manually testing the complete application against a working MySQL database.
+
+Recommended manual smoke test:
+
+1. Open the homepage and marketplace while logged out.
+2. Register two student accounts and log in.
+3. Create a listing with an image using the first account.
+4. Find the listing in the marketplace using the second account.
+5. Submit an offer.
+6. Accept the offer from the listing owner's account and provide the requested contact information.
+7. Open the transaction and send text and image messages.
+8. Verify that both participants can access the conversation.
+9. Test request creation and a request response.
+10. Log out and verify that protected pages redirect to login.
+
+---
+
+## Email notifications (optional)
+
+Email notifications use SMTP through Nodemailer. Configure these variables in `.env` if you want to test notifications:
 
 ```env
 SMTP_HOST=smtp.gmail.com
@@ -284,12 +512,21 @@ SMTP_PASS=your_16_character_app_password
 SMTP_FROM=CampusLoop <your_sender_email@gmail.com>
 ```
 
-For Gmail, enable 2-Step Verification on the sender Google account and create an **App Password** for CampusLoop. Use that 16-character App Password as `SMTP_PASS`; do not use your normal Google account password. If you use another email provider, replace the SMTP host, port, security setting, username, and password with that provider's SMTP details.
+For Gmail, enable 2-Step Verification and create an App Password. Use that App Password as `SMTP_PASS`, not your normal Google password.
 
-After pulling the changes, run:
+If SMTP is not configured, the main application features continue to work, but email notifications are skipped. SMTP errors are logged in the server terminal and do not undo a successfully saved offer, request response, or chat message.
 
-```bash
-npm install
-```
+---
 
-This installs Nodemailer and synchronizes `package-lock.json`. Restart the application after adding SMTP settings. If SMTP is not configured, the marketplace and chat continue working, but email notifications are skipped and a warning is written to the server console. SMTP failures are logged and do not undo a successfully saved offer, request response, or chat message.
+## Team
+
+| Member | Responsibility |
+|---|---|
+| Talha Irfan | Project Development |
+| Muhammad Waleed | Project Development |
+
+Academic project: **Web Engineering**, BS Software Engineering, Sukkur IBA University, Fall 2026.
+
+---
+
+**CampusLoop — Your campus. Your community. Share more. Waste less.**
