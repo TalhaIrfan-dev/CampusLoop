@@ -73,7 +73,7 @@
                 <% if (listings.length > 0) { %>
                     <div class="dashboard-listing-list">
                         <% listings.forEach(listing => { %>
-                            <a class="dashboard-listing-row" href="/listings/<%= listing.listing_id %>">
+                            <div class="dashboard-listing-row">
                                 <% if (listing.image_path) { %>
                                     <img src="<%= listing.image_path %>" alt="<%= listing.title %>">
                                 <% } else { %>
@@ -91,7 +91,7 @@
                                         <%= listing.listing_type === 'donate' ? 'Free' : listing.listing_type === 'exchange' ? 'Exchange' : '—' %>
                                     <% } %>
                                 </span>
-                            </a>
+                            </div>
                         <% }) %>
                     </div>
                 <% } else { %>
