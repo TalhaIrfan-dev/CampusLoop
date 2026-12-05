@@ -17,7 +17,10 @@ function positiveId(value) {
 router.post("/request-responses/:id/accept", requireAuth, asyncHandler(async (req, res) => {
     const responseId = positiveId(req.params.id);
     if (!responseId) return res.status(404).send("Request response not found.");
-    const transactionId = await transactionService.acceptRequestResponse(responseId, req.session.user.userId);
+    const transactionId = await transactionService.acceptRequestResponse(
+        responseId, req.session.user.userId,
+        { method: req.body.contactMethod, value: req.body.contactValue }
+    );
     res.redirect("/transactions/" + transactionId);
 }));
 
@@ -25,14 +28,11 @@ router.post("/request-responses/:id/reject", requireAuth, asyncHandler(async (re
     const responseId = positiveId(req.params.id);
     if (!responseId) return res.status(404).send("Request response not found.");
     const [rows] = await db.execute(
-        "SELECT r.user_id AS requester_user_id, rr.status, rr.request_listing_id FROM request_responses rr " +
-        "JOIN listings r ON r.listing_id = rr.request_listing_id WHERE rr.response_id = ?",
+        "SELECT r.user_id AS requester_user_id, rr.status, rr.request_listing_id FROM request_responses rr JOIN listings r ON r.listing_id = rr.request_listing_id WHERE rr.response_id = ?",
         [responseId]
     );
     if (!rows.length) return res.status(404).send("Request response not found.");
-    if (Number(rows[0].requester_user_id) !== Number(req.session.user.userId)) {
-        return res.status(403).send("Only the request owner can reject this response.");
-    }
+    if (Number(rows[0].requester_user_id) !== Number(req.session.user.userId)) return res.status(403).send("Only the request owner can reject this response.");
     if (rows[0].status !== "pending") return res.status(409).send("This response has already been decided.");
     const [result] = await db.execute(
         "UPDATE request_responses SET status = 'rejected' WHERE response_id = ? AND status = 'pending'",
