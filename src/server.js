@@ -186,7 +186,7 @@ app.get("/marketplace", async (req, res) => {
             ? req.query.sort
             : "newest";
 
-        const conditions = ["l.status = 'active'"];
+        const conditions = ["l.status = 'active'", "l.listing_type <> 'request'"];
         const parameters = [];
 
         if (search) {
