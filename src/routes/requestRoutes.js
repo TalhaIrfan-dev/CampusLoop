@@ -44,7 +44,7 @@ router.get("/", asyncHandler(async (req, res) => {
     }
     sql += " ORDER BY l.created_at DESC";
     const [requests] = await db.execute(sql, params);
-    res.render("pages/requests", { requests, search, category, created: req.query.created === "1" });
+    res.render("pages/requests", { requests, search, category, created: req.query.created === "1", isMine: false });
 }));
 
 router.get("/mine", asyncHandler(async (req, res) => {
