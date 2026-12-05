@@ -1,4 +1,5 @@
 const nodemailer = require("nodemailer");
+const db = require("../config/db");
 
 let transporter;
 
@@ -82,8 +83,36 @@ async function sendChatNotification({ to, recipientName, senderName, itemTitle, 
     });
 }
 
+
+async function sendChatNotificationToOtherParticipant({ conversationId, senderId, messageType }) {
+    try {
+        const [recipients] = await db.execute(
+            "SELECT recipient.full_name AS recipient_name, recipient.email AS recipient_email, " +
+            "sender.full_name AS sender_name, t.item_title_snapshot " +
+            "FROM conversations c JOIN transactions t ON t.transaction_id = c.transaction_id " +
+            "JOIN users sender ON sender.user_id = ? " +
+            "JOIN users recipient ON recipient.user_id = CASE WHEN t.buyer_user_id = ? THEN t.seller_user_id ELSE t.buyer_user_id END " +
+            "WHERE c.conversation_id = ? AND (t.buyer_user_id = ? OR t.seller_user_id = ?)",
+            [senderId, senderId, conversationId, senderId, senderId]
+        );
+        if (!recipients.length) return false;
+        const recipient = recipients[0];
+        return sendChatNotification({
+            to: recipient.recipient_email,
+            recipientName: recipient.recipient_name,
+            senderName: recipient.sender_name,
+            itemTitle: recipient.item_title_snapshot,
+            messageType
+        });
+    } catch (error) {
+        console.error("Unable to prepare chat email notification:", error.message);
+        return false;
+    }
+}
+
 module.exports = {
     sendOfferNotification,
     sendRequestResponseNotification,
-    sendChatNotification
+    sendChatNotification,
+    sendChatNotificationToOtherParticipant
 };
