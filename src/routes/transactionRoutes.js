@@ -19,9 +19,10 @@ router.use(requireAuth);
 router.get("/", asyncHandler(async (req, res) => {
     const userId = req.session.user.userId;
     const [transactions] = await db.execute(
-        "SELECT t.*, buyer.full_name AS buyer_name, seller.full_name AS seller_name " +
+        "SELECT t.*, buyer.full_name AS buyer_name, seller.full_name AS seller_name, c.conversation_id " +
         "FROM transactions t JOIN users buyer ON buyer.user_id = t.buyer_user_id " +
         "JOIN users seller ON seller.user_id = t.seller_user_id " +
+        "LEFT JOIN conversations c ON c.transaction_id = t.transaction_id " +
         "WHERE t.buyer_user_id = ? OR t.seller_user_id = ? ORDER BY t.updated_at DESC",
         [userId, userId]
     );
@@ -33,9 +34,10 @@ router.get("/:id", asyncHandler(async (req, res) => {
     if (!transactionId) return res.status(404).send("Transaction not found.");
     const userId = req.session.user.userId;
     const [rows] = await db.execute(
-        "SELECT t.*, buyer.full_name AS buyer_name, seller.full_name AS seller_name " +
+        "SELECT t.*, buyer.full_name AS buyer_name, seller.full_name AS seller_name, c.conversation_id " +
         "FROM transactions t JOIN users buyer ON buyer.user_id = t.buyer_user_id " +
         "JOIN users seller ON seller.user_id = t.seller_user_id " +
+        "LEFT JOIN conversations c ON c.transaction_id = t.transaction_id " +
         "WHERE t.transaction_id = ? AND (t.buyer_user_id = ? OR t.seller_user_id = ?)",
         [transactionId, userId, userId]
     );
@@ -52,17 +54,6 @@ router.get("/:id", asyncHandler(async (req, res) => {
     });
 }));
 
-router.post("/:id/fulfillment", asyncHandler(async (req, res) => {
-    const transactionId = positiveId(req.params.id);
-    if (!transactionId) return res.status(404).send("Transaction not found.");
-    await transactionService.changeFulfillmentMethod(
-        transactionId,
-        req.session.user.userId,
-        req.body.fulfillmentMethod
-    );
-    res.redirect("/transactions/" + transactionId);
-}));
-
 router.post("/:id/status", asyncHandler(async (req, res) => {
     const transactionId = positiveId(req.params.id);
     if (!transactionId) return res.status(404).send("Transaction not found.");
@@ -71,9 +62,7 @@ router.post("/:id/status", asyncHandler(async (req, res) => {
         return res.status(400).send("Invalid transaction status.");
     }
     await transactionService.changeTransactionStatus(
-        transactionId,
-        req.session.user.userId,
-        newStatus,
+        transactionId, req.session.user.userId, newStatus,
         String(req.body.note || "").trim().slice(0, 500)
     );
     res.redirect("/transactions/" + transactionId);
