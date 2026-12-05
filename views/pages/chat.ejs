@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat | CampusLoop</title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/navbar', { activePage: 'messages', showLogin: false, showSignup: false, showCreateListing: true }) %>
+<main class="container page-main" data-chat data-conversation-id="<%= conversation.conversation_id %>" data-user-id="<%= currentUserId %>">
+<div class="breadcrumb"><a href="/messages">Messages</a> / Conversation</div>
+<div class="page-heading"><div><span class="eyebrow">Transaction #<%= conversation.transaction_id %></span><h1><%= conversation.item_title_snapshot %></h1>
+<p><%= currentUserId === Number(conversation.buyer_user_id) ? conversation.seller_name : conversation.buyer_name %></p></div>
+<span id="chat-connection-status">Connecting…</span></div>
+<section class="content-panel" id="chat-messages" style="max-height:520px;overflow-y:auto">
+<% messages.forEach(message => { %><article class="activity-row" data-message-id="<%= message.message_id %>"><div class="activity-text">
+<strong><%= Number(message.sender_user_id) === currentUserId ? 'You' : message.sender_name %></strong>
+<p><%= message.message_text %></p><small><%= new Date(message.created_at).toLocaleString('en-PK') %></small>
+</div></article><% }) %>
+</section>
+<form id="chat-form" class="content-panel" style="margin-top:16px">
+<div class="form-group"><label for="chat-message">Message</label><textarea id="chat-message" maxlength="2000" rows="3" required placeholder="Write a message…"></textarea></div>
+<button class="btn btn-primary" type="submit">Send message</button>
+</form>
+</main>
+<%- include('../partials/footer', { showTagline: false }) %>
+<script src="/socket.io/socket.io.js"></script><script src="/js/chat.js"></script></body></html>
