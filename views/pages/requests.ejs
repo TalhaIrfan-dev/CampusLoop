@@ -6,9 +6,14 @@
     <%- include('../partials/navbar', { activePage: 'requests', showLogin: true, showSignup: false, showCreateListing: true }) %>
     <main class="container page-main">
         <div class="page-heading"><div><span class="eyebrow">Student-to-student requests</span>
-            <h1>Items students <span>need.</span></h1><p>Have something useful? Respond to a request and help another student.</p></div>
-            <a class="btn btn-primary" href="/requests/new">+ Create request</a></div>
+            <h1><%= isMine ? 'My item' : 'Items students' %> <span><%= isMine ? 'requests.' : 'need.' %></span></h1>
+            <p><%= isMine ? 'Review the requests you have published and the responses from other students.' : 'Have something useful? Respond to a request and help another student.' %></p></div>
+            <div class="market-heading-actions">
+                <a class="btn btn-outline" href="<%= isMine ? '/requests' : '/requests/mine' %>"><%= isMine ? 'All requests' : 'My requests' %></a>
+                <a class="btn btn-primary" href="/requests/new">+ Create request</a>
+            </div></div>
         <% if (created) { %><p class="market-notice">Your request has been published.</p><% } %>
+        <% if (!isMine) { %>
         <form class="marketplace-form" action="/requests" method="GET">
             <div class="search-panel">
                 <label class="search-field"><span aria-hidden="true">⌕</span>
@@ -19,6 +24,7 @@
                 </select></label><button class="btn btn-primary" type="submit">Search</button>
             </div>
         </form>
+        <% } %>
         <% if (requests.length) { %>
             <div class="my-listings-grid">
                 <% requests.forEach(item => { %>
@@ -28,7 +34,7 @@
                         <p><%= item.description %></p>
                         <p class="my-listing-meta">Acceptable condition: <%= item.condition || 'Any' %></p>
                         <strong><%= item.request_budget === null ? 'Budget flexible' : 'Budget up to PKR ' + Number(item.request_budget).toLocaleString('en-PK') %></strong>
-                        <p class="seller-line">Requested by <%= item.requester_name %> · <%= item.department %></p>
+                        <% if (!isMine) { %><p class="seller-line">Requested by <%= item.requester_name %> · <%= item.department %></p><% } else { %><p class="seller-line">Status: <%= item.status %></p><% } %>
                         <a class="btn btn-outline" href="/requests/<%= item.listing_id %>">View request</a>
                     </div></article>
                 <% }) %>
