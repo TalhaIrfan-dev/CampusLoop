@@ -31,6 +31,11 @@ CampusLoop/
 ├── src/
 │   ├── config/
 │   │   └── db.js
+│   ├── routes/
+│   │   ├── requestRoutes.js
+│   │   ├── requestResponseRoutes.js
+│   │   ├── offerRoutes.js
+│   │   └── transactionRoutes.js
 │   ├── server.js
 │   ├── signup.js
 │   └── login.js
@@ -45,7 +50,13 @@ CampusLoop/
 │   │   ├── add-listing.ejs
 │   │   ├── dashboard.ejs
 │   │   ├── my-listings.ejs
-│   │   └── edit-listing.ejs
+│   │   ├── edit-listing.ejs
+│   │   ├── add-request.ejs
+│   │   ├── requests.ejs
+│   │   ├── request-detail.ejs
+│   │   ├── offers.ejs
+│   │   ├── transactions.ejs
+│   │   └── transaction-detail.ejs
 │   │
 │   └── partials/
 │       ├── navbar.ejs
@@ -66,6 +77,12 @@ CampusLoop/
 │       └── listings/
 │
 ├── database/
+│   ├── database_schema.sql
+│   └── migrations/
+│       └── 001_offers_requests_transactions.sql
+│
+├── scripts/
+│   └── validate.js
 │
 ├── docs/
 │
@@ -139,7 +156,11 @@ src/
 |---|---|
 | `server.js` | Configures the Express application, middleware, session handling, page routes, and protected routes. |
 | `signup.js` | Handles student registration and the creation of student accounts. |
-| `login.js` | Handles student authentication and login functionality. |\n| `routes/requestRoutes.js` | Creates and displays item requests and accepts responses. |\n| `routes/requestResponseRoutes.js` | Handles request response decisions and transaction creation. |\n| `routes/offerRoutes.js` | Handles offer submission, review, acceptance, and rejection. |\n| `routes/transactionRoutes.js` | Handles transaction details, fulfillment selection, status changes, and history. |
+| `login.js` | Handles student authentication and login functionality. |
+| `routes/requestRoutes.js` | Creates and displays item requests and accepts responses. |
+| `routes/requestResponseRoutes.js` | Handles request response decisions and transaction creation. |
+| `routes/offerRoutes.js` | Handles offer submission, review, acceptance, and rejection. |
+| `routes/transactionRoutes.js` | Handles transaction details, fulfillment selection, status changes, and history. |\n| `routes/requestRoutes.js` | Creates and displays item requests and accepts responses. |\n| `routes/requestResponseRoutes.js` | Handles request response decisions and transaction creation. |\n| `routes/offerRoutes.js` | Handles offer submission, review, acceptance, and rejection. |\n| `routes/transactionRoutes.js` | Handles transaction details, fulfillment selection, status changes, and history. |
 
 ### Future backend organization
 
