@@ -1,5 +1,6 @@
 const express = require("express");
 const db = require("../config/db");
+const transactionService = require("../services/transactionService");
 const router = express.Router();
 
 function requireAuth(req, res, next) {
@@ -54,26 +55,10 @@ router.get("/:id", asyncHandler(async (req, res) => {
 router.post("/:id/fulfillment", asyncHandler(async (req, res) => {
     const transactionId = positiveId(req.params.id);
     if (!transactionId) return res.status(404).send("Transaction not found.");
-    const method = req.body.fulfillmentMethod;
-    if (!["pickup", "delivery"].includes(method)) {
-        return res.status(400).send("Choose pickup or delivery.");
-    }
-    const [rows] = await db.execute(
-        "SELECT buyer_user_id, seller_user_id, status FROM transactions WHERE transaction_id = ?",
-        [transactionId]
-    );
-    if (!rows.length) return res.status(404).send("Transaction not found.");
-    const transaction = rows[0];
-    const userId = Number(req.session.user.userId);
-    if (userId !== Number(transaction.buyer_user_id) && userId !== Number(transaction.seller_user_id)) {
-        return res.status(403).send("You cannot update this transaction.");
-    }
-    if (!["pending", "in_progress"].includes(transaction.status)) {
-        return res.status(409).send("Fulfillment can no longer be changed.");
-    }
-    await db.execute(
-        "UPDATE transactions SET fulfillment_method = ? WHERE transaction_id = ?",
-        [method, transactionId]
+    await transactionService.changeFulfillmentMethod(
+        transactionId,
+        req.session.user.userId,
+        req.body.fulfillmentMethod
     );
     res.redirect("/transactions/" + transactionId);
 }));
@@ -85,96 +70,13 @@ router.post("/:id/status", asyncHandler(async (req, res) => {
     if (!["in_progress", "completed", "cancelled"].includes(newStatus)) {
         return res.status(400).send("Invalid transaction status.");
     }
-
-    const connection = await db.getConnection();
-    try {
-        await connection.beginTransaction();
-        const [rows] = await connection.execute(
-            "SELECT * FROM transactions WHERE transaction_id = ? FOR UPDATE",
-            [transactionId]
-        );
-        if (!rows.length) throw Object.assign(new Error("Transaction not found."), { status: 404 });
-        const transaction = rows[0];
-        const userId = Number(req.session.user.userId);
-        if (userId !== Number(transaction.buyer_user_id) && userId !== Number(transaction.seller_user_id)) {
-            throw Object.assign(new Error("You cannot update this transaction."), { status: 403 });
-        }
-
-        const allowed = {
-            pending: ["in_progress", "cancelled"],
-            in_progress: ["completed", "cancelled"],
-            completed: [],
-            cancelled: []
-        };
-        if (!allowed[transaction.status].includes(newStatus)) {
-            throw Object.assign(new Error("This status change is not allowed."), { status: 409 });
-        }
-        if (newStatus === "completed" && userId !== Number(transaction.buyer_user_id)) {
-            throw Object.assign(new Error("Only the buyer/requester can confirm completion."), { status: 403 });
-        }
-
-        let exchangedListingId = null;
-        if (transaction.offer_id) {
-            const [offerRows] = await connection.execute(
-                "SELECT offered_listing_id FROM offers WHERE offer_id = ?",
-                [transaction.offer_id]
-            );
-            if (offerRows.length) exchangedListingId = offerRows[0].offered_listing_id;
-        } else if (transaction.response_id) {
-            const [responseRows] = await connection.execute(
-                "SELECT offered_listing_id FROM request_responses WHERE response_id = ?",
-                [transaction.response_id]
-            );
-            if (responseRows.length) exchangedListingId = responseRows[0].offered_listing_id;
-        }
-
-        await connection.execute("UPDATE transactions SET status = ? WHERE transaction_id = ?", [newStatus, transactionId]);
-        await connection.execute(
-            "INSERT INTO transaction_status_history (transaction_id, old_status, new_status, changed_by_user_id, note) " +
-            "VALUES (?, ?, ?, ?, ?)",
-            [transactionId, transaction.status, newStatus, userId,
-             String(req.body.note || "").trim().slice(0, 500) || null]
-        );
-
-        if (newStatus === "completed") {
-            if (transaction.listing_id) {
-                const finalStatus = transaction.transaction_type === "sale" ? "sold" :
-                    transaction.transaction_type === "exchange" ? "exchanged" : "donated";
-                await connection.execute(
-                    "UPDATE listings SET status = ? WHERE listing_id = ? AND status = 'reserved'",
-                    [finalStatus, transaction.listing_id]
-                );
-            }
-            if (exchangedListingId) {
-                await connection.execute(
-                    "UPDATE listings SET status = 'exchanged' WHERE listing_id = ? AND status = 'reserved'",
-                    [exchangedListingId]
-                );
-            }
-            if (transaction.request_listing_id) {
-                await connection.execute(
-                    "UPDATE listings SET status = 'fulfilled' WHERE listing_id = ? AND status = 'reserved'",
-                    [transaction.request_listing_id]
-                );
-            }
-        } else if (newStatus === "cancelled") {
-            const reservedIds = [transaction.listing_id, transaction.request_listing_id, exchangedListingId]
-                .filter(Boolean);
-            for (const listingId of reservedIds) {
-                await connection.execute(
-                    "UPDATE listings SET status = 'active' WHERE listing_id = ? AND status = 'reserved'",
-                    [listingId]
-                );
-            }
-        }
-        await connection.commit();
-        res.redirect("/transactions/" + transactionId);
-    } catch (error) {
-        await connection.rollback();
-        throw error;
-    } finally {
-        connection.release();
-    }
+    await transactionService.changeTransactionStatus(
+        transactionId,
+        req.session.user.userId,
+        newStatus,
+        String(req.body.note || "").trim().slice(0, 500)
+    );
+    res.redirect("/transactions/" + transactionId);
 }));
 
 router.use((error, req, res, next) => {
