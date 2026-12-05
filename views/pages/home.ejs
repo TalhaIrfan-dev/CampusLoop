@@ -1,14 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="CampusLoop — the student marketplace for buying, selling, exchanging and donating on campus.">
-  <title>CampusLoop | Student Marketplace</title>
-  <link rel="stylesheet" href="/css/base.css">
-    <link rel="stylesheet" href="/css/navbar.css">
-    <link rel="stylesheet" href="/css/home.css">
+  <title>CampusLoop | A Greener Campus Together</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
@@ -17,191 +14,150 @@
     showLogin: true,
     showSignup: true,
     showCreateListing: false
-  }) %>
+}) %>
 
-  <main class="home-page">
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Made for campus life
+          </span>
 
-    <!-- Main hero -->
-    <section class="home-hero">
-      <div class="container home-hero-inner">
-        <div class="home-hero-content">
-          <span class="home-label">THE CAMPUS MARKETPLACE</span>
+          <h1>Give good things<br><span>another loop.</span></h1>
 
-          <h1>
-            Your campus.
-            <span>Your marketplace.</span>
-          </h1>
-
-          <p>
-            Buy what you need, sell what you no longer use, and discover
-            useful items from students in your university community.
+          <p class="hero-text">
+            Buy, sell, exchange, donate, and find the things you need — all within your university community.
           </p>
 
-          <div class="home-hero-actions">
-            <a href="/marketplace" class="btn btn-primary btn-large">
-              Explore marketplace
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-large" href="/marketplace">
+              Explore marketplace <span aria-hidden="true">→</span>
             </a>
 
-            <a href="/add-listing" class="btn btn-outline btn-large">
-              Create a listing
+            <a class="btn btn-outline btn-large" href="/add-listing">
+              List an item
             </a>
           </div>
 
-          <div class="home-trust-note">
-            A simple way for students to buy, sell and share.
+          <div class="hero-note">
+            <span class="note-icon">↻</span>
+            Spend less. Waste less. Share more.
           </div>
         </div>
 
-        <div class="home-hero-panel">
-          <div class="home-panel-heading">
-            <span>CampusLoop</span>
-            <span class="home-panel-status">Student marketplace</span>
-          </div>
+      </div>
+    </section>
 
-          <div class="home-panel-item">
-            <div class="home-item-number">01</div>
-            <div>
-              <strong>Find what you need</strong>
-              <p>Explore items listed by other students.</p>
-            </div>
-          </div>
+    <!-- Buy, Sell, Exchange, Donate -->
+    <section class="stats-strip">
+      <div class="container stats-grid">
+        <div>
+          <strong>Buy</strong>
+          <span>Find useful campus essentials</span>
+        </div>
 
-          <div class="home-panel-item">
-            <div class="home-item-number">02</div>
-            <div>
-              <strong>Give items another life</strong>
-              <p>Sell, exchange or donate your unused items.</p>
-            </div>
-          </div>
+        <div>
+          <strong>Sell</strong>
+          <span>Give your items a new home</span>
+        </div>
 
-          <div class="home-panel-item">
-            <div class="home-item-number">03</div>
-            <div>
-              <strong>Connect with students</strong>
-              <p>Make campus buying and selling easier.</p>
-            </div>
-          </div>
+        <div>
+          <strong>Exchange</strong>
+          <span>Swap what you have for what you need</span>
+        </div>
+
+        <div>
+          <strong>Donate</strong>
+          <span>Pass on something useful</span>
         </div>
       </div>
     </section>
 
-    <!-- Marketplace activities -->
-    <section class="home-activities">
-      <div class="container">
-        <div class="home-section-heading">
-          <span class="home-label">WHAT YOU CAN DO</span>
-          <h2>Everything students need in one place</h2>
+    <!-- Categories Section -->
+    <section class="section container">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Explore the loop</span>
+          <h2>What are you looking for?</h2>
+        </div>
+
+        <a class="text-link" href="/marketplace">
+          View all categories <span>→</span>
+        </a>
+      </div>
+
+      <div class="category-grid">
+        <a class="category-card" href="/marketplace">
+          <span class="category-icon icon-book">▤</span>
+          <strong>Books</strong>
+          <small>Textbooks & notes</small>
+        </a>
+
+        <a class="category-card" href="/marketplace">
+          <span class="category-icon icon-tech">⌁</span>
+          <strong>Electronics</strong>
+          <small>Gadgets & accessories</small>
+        </a>
+
+        <a class="category-card" href="/marketplace">
+          <span class="category-icon icon-study">✎</span>
+          <strong>Study supplies</strong>
+          <small>Everyday essentials</small>
+        </a>
+
+        <a class="category-card" href="/marketplace">
+          <span class="category-icon icon-home">⌂</span>
+          <strong>Hostel & home</strong>
+          <small>Make your space yours</small>
+        </a>
+      </div>
+    </section>
+
+    <!-- Smart Delivery Feature -->
+    <section class="feature-section">
+      <div class="container feature-grid">
+        <div class="feature-copy">
+          <span class="eyebrow">A smarter way to move items</span>
+
+          <h2>Right item.<br><span>Right delivery.</span></h2>
+
           <p>
-            Make better use of the things already available in your campus community.
+            Our planned Smart Delivery Recommendation feature will consider item size, weight, fragility, distance, and urgency to suggest a suitable delivery option.
+          </p>
+
+          <a class="text-link" href="/marketplace">
+            Explore the marketplace <span>→</span>
+          </a>
+
+          <p class="small-muted">
+            Delivery recommendations will be simulated in this student project.
           </p>
         </div>
-
-        <div class="home-activity-grid">
-          <a href="/marketplace" class="home-activity-card">
-            <span class="home-card-number">01</span>
-            <h3>Buy</h3>
-            <p>Discover useful and affordable items listed by fellow students.</p>
-            <span class="home-card-link">Explore marketplace →</span>
-          </a>
-
-          <a href="/add-listing" class="home-activity-card">
-            <span class="home-card-number">02</span>
-            <h3>Sell</h3>
-            <p>List items you no longer need and find another student who does.</p>
-            <span class="home-card-link">Create a listing →</span>
-          </a>
-
-          <a href="/marketplace" class="home-activity-card">
-            <span class="home-card-number">03</span>
-            <h3>Exchange</h3>
-            <p>Find opportunities to exchange items with other students.</p>
-            <span class="home-card-link">Find items →</span>
-          </a>
-
-          <a href="/marketplace" class="home-activity-card">
-            <span class="home-card-number">04</span>
-            <h3>Donate</h3>
-            <p>Pass useful items on to someone who can make good use of them.</p>
-            <span class="home-card-link">Browse listings →</span>
-          </a>
-        </div>
       </div>
     </section>
 
-    <!-- Categories -->
-    <section class="home-categories">
-      <div class="container">
-        <div class="home-section-heading home-category-heading">
-          <div>
-            <span class="home-label">BROWSE ITEMS</span>
-            <h2>Explore popular categories</h2>
-            <p>Start exploring the kinds of items students commonly need.</p>
-          </div>
+    <!-- Call to Action -->
+    <section class="cta-section container">
+      <div class="cta-card">
+        <div>
+          <span class="eyebrow eyebrow-light">Your campus. Your community.</span>
 
-          <a href="/marketplace" class="home-view-all">
-            View marketplace →
-          </a>
+          <h2>Have something useful<br>to pass along?</h2>
+
+          <p>Put it back into the loop and help another student.</p>
         </div>
 
-        <div class="home-category-grid">
-          <a href="/marketplace" class="home-category-card">
-            <span class="home-category-index">01</span>
-            <div>
-              <h3>Books</h3>
-              <p>Textbooks, notes and study material</p>
-            </div>
-            <span class="home-category-arrow">→</span>
-          </a>
-
-          <a href="/marketplace" class="home-category-card">
-            <span class="home-category-index">02</span>
-            <div>
-              <h3>Electronics</h3>
-              <p>Gadgets and accessories</p>
-            </div>
-            <span class="home-category-arrow">→</span>
-          </a>
-
-          <a href="/marketplace" class="home-category-card">
-            <span class="home-category-index">03</span>
-            <div>
-              <h3>Study Supplies</h3>
-              <p>Stationery and everyday essentials</p>
-            </div>
-            <span class="home-category-arrow">→</span>
-          </a>
-
-          <a href="/marketplace" class="home-category-card">
-            <span class="home-category-index">04</span>
-            <div>
-              <h3>Hostel & Home</h3>
-              <p>Useful items for your living space</p>
-            </div>
-            <span class="home-category-arrow">→</span>
-          </a>
-        </div>
+        <a class="btn btn-white btn-large" href="/add-listing">
+          Create a listing <span>→</span>
+        </a>
       </div>
     </section>
-
-    <!-- Final call to action -->
-    <section class="home-cta-section">
-      <div class="container">
-        <div class="home-cta">
-          <div>
-            <span class="home-label home-label-light">BE PART OF THE CAMPUS COMMUNITY</span>
-            <h2>Have something to sell or share?</h2>
-            <p>Create a listing and make it available to other students.</p>
-          </div>
-
-          <a href="/add-listing" class="btn btn-white btn-large">
-            Create a listing →
-          </a>
-        </div>
-      </div>
-    </section>
-
   </main>
 
+  <!-- Footer -->
   <%- include('../partials/footer', { showTagline: true }) %>
 </body>
 </html>
