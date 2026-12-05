@@ -8,6 +8,11 @@
     const form = document.getElementById("chat-form");
     const input = document.getElementById("chat-message");
     const status = document.getElementById("chat-connection-status");
+    const imageInput = document.getElementById("chat-image");
+    const preview = document.getElementById("chat-image-preview");
+    const previewImage = document.getElementById("chat-image-preview-img");
+    const clearImage = document.getElementById("chat-image-clear");
+    const uploadError = document.getElementById("chat-upload-error");
 
     const socket = io();
     socket.on("connect", () => {
@@ -24,11 +29,15 @@
         body.className = "activity-text";
         const heading = document.createElement("strong");
         heading.textContent = Number(message.sender_user_id) === currentUserId ? "You" : message.sender_name;
-        const paragraph = document.createElement("p");
-        paragraph.textContent = message.message_text;
+        if (message.message_type === "image" && message.image_url) {
+            const link = document.createElement("a"); link.href = message.image_url; link.target = "_blank"; link.rel = "noopener";
+            const img = document.createElement("img"); img.src = message.image_url; img.alt = "Shared image"; img.className = "chat-image"; link.append(img); body.append(link);
+        } else {
+            const paragraph = document.createElement("p"); paragraph.textContent = message.message_text; body.append(paragraph);
+        }
         const time = document.createElement("small");
         time.textContent = new Date(message.created_at).toLocaleString();
-        body.append(heading, paragraph, time);
+        body.append(heading, time);
         article.append(body);
         article.dataset.messageId = message.message_id;
         list.append(article);
