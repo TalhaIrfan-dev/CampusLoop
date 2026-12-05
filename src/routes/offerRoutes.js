@@ -18,10 +18,8 @@ function amount(value) {
     const number = Number(value);
     return Number.isFinite(number) && number >= 0 && number <= 99999999.99 ? number : undefined;
 }
-router.use(requireAuth);
-
 // Submit an offer on a sell, exchange, or donation listing.
-router.post("/listings/:id/offers", asyncHandler(async (req, res) => {
+router.post("/listings/:id/offers", requireAuth, asyncHandler(async (req, res) => {
     const listingId = id(req.params.id);
     if (!listingId) return res.status(404).send("Listing not found.");
     const [rows] = await db.execute(
@@ -73,7 +71,7 @@ router.post("/listings/:id/offers", asyncHandler(async (req, res) => {
     res.redirect("/offers/sent?submitted=1");
 }));
 
-router.get("/offers/incoming", asyncHandler(async (req, res) => {
+router.get("/offers/incoming", requireAuth, asyncHandler(async (req, res) => {
     const [offers] = await db.execute(
         "SELECT o.*, l.title AS listing_title, l.listing_type, l.price, " +
         "u.full_name AS buyer_name, ol.title AS offered_listing_title " +
@@ -86,7 +84,7 @@ router.get("/offers/incoming", asyncHandler(async (req, res) => {
     res.render("pages/offers", { offers, view: "incoming" });
 }));
 
-router.get("/offers/sent", asyncHandler(async (req, res) => {
+router.get("/offers/sent", requireAuth, asyncHandler(async (req, res) => {
     const [offers] = await db.execute(
         "SELECT o.*, l.title AS listing_title, l.listing_type, " +
         "u.full_name AS seller_name, ol.title AS offered_listing_title " +
@@ -167,8 +165,8 @@ async function decideOffer(req, res, accept) {
     }
 }
 
-router.post("/offers/:id/accept", asyncHandler((req, res) => decideOffer(req, res, true)));
-router.post("/offers/:id/reject", asyncHandler((req, res) => decideOffer(req, res, false)));
+router.post("/offers/:id/accept", requireAuth, asyncHandler((req, res) => decideOffer(req, res, true)));
+router.post("/offers/:id/reject", requireAuth, asyncHandler((req, res) => decideOffer(req, res, false)));
 
 router.use((error, req, res, next) => {
     console.error("Offer workflow error:", error);
