@@ -61,10 +61,10 @@
                 <aside class="filter-panel">
                     <div class="filter-title">
                         <h2>Filters</h2>
-                        <a href="/marketplace">Reset</a>
                     </div>
 
-                    <div class="filter-group">
+                    <div class="filter-row">
+                        <div class="filter-group">
                         <h3>Listing type</h3>
                         <label>
                             <input type="radio" name="listingType" value=""
@@ -86,9 +86,12 @@
                                    <%= filters.listingType === 'donate' ? 'checked' : '' %>>
                             Free / donation
                         </label>
+                        </div>
+                        <a class="btn btn-primary filter-action" href="/marketplace">Reset</a>
                     </div>
 
-                    <div class="filter-group">
+                    <div class="filter-row">
+                        <div class="filter-group">
                         <h3>Condition</h3>
                         <label>
                             <input type="radio" name="condition" value=""
@@ -102,9 +105,9 @@
                                 <%= condition %>
                             </label>
                         <% }) %>
+                        </div>
+                        <button class="btn btn-primary filter-action" type="submit">Apply filters</button>
                     </div>
-
-                    <button class="btn btn-primary btn-full filter-apply" type="submit">Apply filters</button>
                 </aside>
 
                 <section class="listing-area">
