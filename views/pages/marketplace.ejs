@@ -46,9 +46,8 @@
                 </label>
 
                 <label class="select-field">
-                    <span class="sr-only">Category</span>
-                    <select name="category">
-                        <option value="">All categories</option>
+                    <select name="category" aria-label="Select category">
+                        <option value="">Select category</option>
                         <% ['Books', 'Electronics', 'Study supplies', 'Hostel & home', 'Other'].forEach(category => { %>
                             <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>>
                                 <%= category %>
