@@ -59,6 +59,7 @@
 .marketplace-search-panel {
     width: 100%;
     display: flex !important;
+    flex-wrap: nowrap !important;
     align-items: center;
     gap: 10px;
     padding: 0;
@@ -70,7 +71,7 @@
 }
 
 .marketplace-search-panel .search-field {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
     height: 48px;
     display: flex;
@@ -133,13 +134,14 @@
     width: 100%;
     height: 48px;
     min-height: 48px;
-    padding: 0 34px 0 13px;
+    padding: 0 30px 0 13px;
     margin: 0;
     border: 1px solid #D9DEE3;
     border-radius: 7px;
     background-color: #FFFFFF;
     color: #343D48;
     font-size: 14px;
+    white-space: nowrap;
     cursor: pointer;
 }
 
@@ -149,7 +151,7 @@
     height: 48px;
     min-height: 48px;
     margin: 0;
-    padding: 0 16px;
+    padding: 0 14px;
     border-radius: 7px;
     font-size: 14px;
 }
@@ -375,16 +377,41 @@
     }
 
     .marketplace-search-panel {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-        padding: 12px;
+        flex-wrap: nowrap !important;
+        gap: 7px;
+        padding: 0;
     }
 
-    .marketplace-search-panel .search-field,
-    .marketplace-search-panel .select-field select,
+    .marketplace-search-panel .search-field {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 46px;
+        padding: 0 9px;
+    }
+
+    .marketplace-search-panel .search-field input[type="search"] {
+        font-size: 12px;
+    }
+
+    .marketplace-search-panel .select-field {
+        flex: 0 0 132px;
+        width: 132px;
+    }
+
+    .marketplace-search-panel .select-field select {
+        height: 46px;
+        min-height: 46px;
+        padding: 0 22px 0 9px;
+        font-size: 12px;
+    }
+
     .marketplace-search-panel > button[type="submit"] {
-        height: 49px;
-        min-height: 49px;
+        flex: 0 0 78px;
+        width: 78px;
+        height: 46px;
+        min-height: 46px;
+        padding: 0 8px;
+        font-size: 12px;
     }
 
     .market-layout {
@@ -412,6 +439,20 @@
 }
 
 @media (max-width: 380px) {
+    .marketplace-search-panel {
+        gap: 5px;
+    }
+
+    .marketplace-search-panel .select-field {
+        flex-basis: 116px;
+        width: 116px;
+    }
+
+    .marketplace-search-panel > button[type="submit"] {
+        flex-basis: 70px;
+        width: 70px;
+    }
+
     .product-grid {
         grid-template-columns: 1fr;
     }
