@@ -1997,3 +1997,84 @@ body {
     font-size: 12px;
   }
 }
+
+
+/* Centered authentication layout */
+.auth-layout.container {
+  width: min(100% - 48px, 540px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 48px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 22px;
+}
+.auth-intro {
+  min-height: 0;
+  align-items: center;
+  text-align: center;
+}
+.auth-intro h1 {
+  margin: 10px 0 12px;
+  font-size: clamp(34px, 4vw, 43px);
+  letter-spacing: -1.5px;
+}
+.auth-intro p {
+  max-width: 420px;
+  margin: 0;
+  color: #61758a;
+  font-size: 14px;
+}
+.auth-decoration {
+  display: none;
+}
+.auth-card {
+  width: 100%;
+  padding: 34px;
+  border: 1px solid #dce6f1;
+  border-radius: 18px;
+  box-shadow: 0 20px 55px rgba(16, 42, 67, .10);
+}
+.auth-card h2 {
+  font-size: 25px;
+}
+.auth-card .form-group {
+  margin-bottom: 17px;
+}
+.auth-card .form-group label {
+  color: #304b67;
+}
+.auth-card .form-group input {
+  min-height: 46px;
+  border-color: #d6e0eb;
+  border-radius: 9px;
+  background: #fbfdff;
+}
+.auth-card .form-group input:focus {
+  border-color: #47749f;
+  box-shadow: 0 0 0 3px rgba(71, 116, 159, .12);
+  outline: none;
+}
+.auth-card .btn-full {
+  min-height: 48px;
+  margin-top: 18px;
+}
+.auth-card .check-label input {
+  accent-color: #1d4e89;
+}
+@media (max-width: 760px) {
+  .auth-layout.container {
+    width: min(100% - 32px, 480px);
+    min-height: auto;
+    padding: 38px 0 48px;
+    gap: 18px;
+  }
+  .auth-intro h1 {
+    font-size: 35px;
+  }
+  .auth-card {
+    padding: 26px 22px;
+  }
+}
