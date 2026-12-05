@@ -1,6 +1,7 @@
 const express = require("express");
 const db = require("../config/db");
 const transactionService = require("../services/transactionService");
+const imageUpload = require("../config/imageUpload");
 const router = express.Router();
 
 function requireAuth(req, res, next) {
@@ -19,7 +20,7 @@ function amount(value) {
     const number = Number(value);
     return Number.isFinite(number) && number >= 0 && number <= 99999999.99 ? number : undefined;
 }
-router.post("/listings/:id/offers", requireAuth, asyncHandler(async (req, res) => {
+router.post("/listings/:id/offers", requireAuth, imageUpload.single("offeredItemImage"), asyncHandler(async (req, res) => {
     const listingId = id(req.params.id);
     if (!listingId) return res.status(404).send("Listing not found.");
     const [rows] = await db.execute(
@@ -38,6 +39,7 @@ router.post("/listings/:id/offers", requireAuth, asyncHandler(async (req, res) =
     const offeredItemTitle = String(req.body.offeredItemTitle || "").trim();
     const offeredItemDescription = String(req.body.offeredItemDescription || "").trim();
     const message = String(req.body.message || "").trim().slice(0, 2000);
+    const offeredItemImagePath = req.file ? "/uploads/listings/" + req.file.filename : null;
 
     if (proposedAmount === undefined) return res.status(400).send("Enter a valid amount.");
     if (listing.listing_type === "sell" && proposedAmount === null) return res.status(400).send("Enter your proposed purchase amount.");
@@ -57,11 +59,12 @@ router.post("/listings/:id/offers", requireAuth, asyncHandler(async (req, res) =
     }
 
     await db.execute(
-        "INSERT INTO offers (listing_id, buyer_user_id, proposed_amount, offered_listing_id, offered_item_title, offered_item_description, message) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO offers (listing_id, buyer_user_id, proposed_amount, offered_listing_id, offered_item_title, offered_item_description, offered_item_image_path, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         [listingId, buyerId, listing.listing_type === "sell" ? proposedAmount : null,
             listing.listing_type === "exchange" ? offeredListingId : null,
             listing.listing_type === "exchange" && !offeredListingId ? offeredItemTitle : null,
             listing.listing_type === "exchange" && !offeredListingId ? offeredItemDescription : null,
+            listing.listing_type === "exchange" && !offeredListingId ? offeredItemImagePath : null,
             message || null]
     );
     res.redirect("/offers/sent?submitted=1");
