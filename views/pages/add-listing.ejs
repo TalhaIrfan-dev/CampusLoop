@@ -128,6 +128,19 @@
 
             </div>
 
+            <section class="form-section" id="wanted-item-section" hidden>
+                <h2>What would you like in exchange? (Optional)</h2>
+                <div class="form-group">
+                    <label for="wanted-item-description">Wanted item description</label>
+                    <textarea id="wanted-item-description" name="wantedItemDescription" rows="3" maxlength="2000" placeholder="Describe what you would like in return (optional)..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="wanted-item-image">Reference image (optional)</label>
+                    <input id="wanted-item-image" name="wantedItemImage" type="file" accept="image/jpeg,image/png,image/webp">
+                    <small class="small-muted">JPG, PNG or WEBP · Maximum 5 MB.</small>
+                </div>
+            </section>
+
             <!-- Item Photo -->
             <div class="form-section">
                 <h2>Item photo</h2>
@@ -169,5 +182,11 @@
 
     <%- include('../partials/footer', { showTagline: false }) %>
 
+<script>
+const typeSelect = document.getElementById("listing-type");
+const wantedSection = document.getElementById("wanted-item-section");
+function toggleWantedItem() { wantedSection.hidden = typeSelect.value !== "exchange"; }
+typeSelect.addEventListener("change", toggleWantedItem); toggleWantedItem();
+</script>
 </body>
 </html>
