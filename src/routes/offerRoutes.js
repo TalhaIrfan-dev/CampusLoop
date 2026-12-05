@@ -105,14 +105,18 @@ async function decideOffer(req, res, accept) {
         await connection.beginTransaction();
         // Lock the listing first so concurrent offers on the same item serialize.
         const [referenceRows] = await connection.execute(
-            "SELECT listing_id FROM offers WHERE offer_id = ?",
+            "SELECT listing_id, offered_listing_id FROM offers WHERE offer_id = ?",
             [offerId]
         );
         if (!referenceRows.length) throw Object.assign(new Error("Offer not found."), { status: 404 });
-        await connection.execute(
-            "SELECT listing_id FROM listings WHERE listing_id = ? FOR UPDATE",
-            [referenceRows[0].listing_id]
-        );
+        const listingLocks = [referenceRows[0].listing_id, referenceRows[0].offered_listing_id]
+            .filter(Boolean).map(Number).sort((a, b) => a - b);
+        for (const listingId of listingLocks) {
+            await connection.execute(
+                "SELECT listing_id FROM listings WHERE listing_id = ? FOR UPDATE",
+                [listingId]
+            );
+        }
         const [rows] = await connection.execute(
             "SELECT o.*, l.user_id AS seller_user_id, l.title AS item_title, " +
             "l.listing_type, l.status AS listing_status FROM offers o " +
