@@ -302,7 +302,40 @@ app.get("/dashboard", requireAuth, async (req, res) => {
             [req.session.user.userId]
         );
 
-        res.render("pages/dashboard", { student: students[0], listings });
+        const userId = req.session.user.userId;
+        const [[activeListingRow]] = await db.execute(
+            "SELECT COUNT(*) AS total FROM listings WHERE user_id = ? AND status = 'active' AND listing_type <> 'request'",
+            [userId]
+        );
+        const [[incomingOfferRow]] = await db.execute(
+            "SELECT COUNT(*) AS total FROM offers o JOIN listings l ON l.listing_id = o.listing_id WHERE l.user_id = ? AND o.status = 'pending'",
+            [userId]
+        );
+        const [[sentOfferRow]] = await db.execute(
+            "SELECT COUNT(*) AS total FROM offers WHERE buyer_user_id = ? AND status = 'pending'",
+            [userId]
+        );
+        const [[completedRow]] = await db.execute(
+            "SELECT COUNT(*) AS total FROM transactions WHERE (buyer_user_id = ? OR seller_user_id = ?) AND status = 'completed'",
+            [userId, userId]
+        );
+        const [[reusedRow]] = await db.execute(
+            "SELECT COUNT(*) AS total FROM listings WHERE user_id = ? AND status IN ('sold', 'exchanged', 'donated', 'fulfilled')",
+            [userId]
+        );
+        const [recentTransactions] = await db.execute(
+            "SELECT transaction_id, item_title_snapshot, transaction_type, status, updated_at " +
+            "FROM transactions WHERE buyer_user_id = ? OR seller_user_id = ? " +
+            "ORDER BY updated_at DESC LIMIT 5",
+            [userId, userId]
+        );
+        const stats = {
+            activeListings: activeListingRow.total,
+            activeOffers: incomingOfferRow.total + sentOfferRow.total,
+            completed: completedRow.total,
+            reused: reusedRow.total
+        };
+        res.render("pages/dashboard", { student: students[0], listings, stats, recentTransactions });
     } catch (error) {
         console.error("Dashboard error:", error);
         res.status(500).send("Unable to load your dashboard.");
