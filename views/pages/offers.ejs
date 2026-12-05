@@ -10,8 +10,7 @@
         <a class="btn <%= view === 'incoming' ? 'btn-primary' : 'btn-outline' %>" href="/offers/incoming">Incoming</a>
         <a class="btn <%= view === 'sent' ? 'btn-primary' : 'btn-outline' %>" href="/offers/sent">Sent</a>
     </div>
-    <% if (offers.length) { %>
-        <section class="content-panel">
+    <% if (offers.length) { %><section class="content-panel">
         <% offers.forEach(offer => { %><div class="activity-row"><div class="activity-text">
             <strong><%= offer.listing_title %> · <%= offer.listing_type %></strong>
             <small><%= view === 'incoming' ? 'From ' + offer.buyer_name : 'Seller: ' + offer.seller_name %></small>
@@ -19,12 +18,19 @@
             <% if (offer.offered_listing_title || offer.offered_item_title) { %><small>Exchange item: <%= offer.offered_listing_title || offer.offered_item_title %></small><% } %>
             <% if (offer.message) { %><small><%= offer.message %></small><% } %>
             <small>Status: <strong><%= offer.status %></strong></small>
-            <% if (view === 'incoming' && offer.status === 'pending') { %><div class="my-listing-actions">
-                <form method="POST" action="/offers/<%= offer.offer_id %>/accept"><button class="btn btn-primary" type="submit">Accept</button></form>
-                <form method="POST" action="/offers/<%= offer.offer_id %>/reject"><button class="btn btn-outline" type="submit">Reject</button></form>
-            </div><% } %>
+            <% if (view === 'incoming' && offer.status === 'pending') { %>
+                <form method="POST" action="/offers/<%= offer.offer_id %>/accept" class="listing-form" style="margin-top:14px">
+                    <p>To accept, provide the contact information you want to share privately with this student.</p>
+                    <div class="form-row">
+                        <div class="form-group"><label for="contact-method-<%= offer.offer_id %>">Contact method</label>
+                            <select id="contact-method-<%= offer.offer_id %>" name="contactMethod" required><option value="phone">Phone</option><option value="email">Email</option></select></div>
+                        <div class="form-group"><label for="contact-value-<%= offer.offer_id %>">Contact value</label>
+                            <input id="contact-value-<%= offer.offer_id %>" name="contactValue" maxlength="255" required placeholder="Phone number or email"></div>
+                    </div>
+                    <div class="my-listing-actions"><button class="btn btn-primary" type="submit">Accept offer</button></div>
+                </form>
+                <form method="POST" action="/offers/<%= offer.offer_id %>/reject" style="margin-top:8px"><button class="btn btn-outline" type="submit">Reject</button></form>
+            <% } %>
         </div></div><% }) %>
-        </section>
-    <% } else { %><div class="market-empty-state"><h2>No offers here yet</h2><p>Offers will appear here when students interact with your listings.</p><a class="btn btn-primary" href="/marketplace">Browse marketplace</a></div><% } %>
-</main>
-<%- include('../partials/footer', { showTagline: false }) %></body></html>
+    </section><% } else { %><div class="market-empty-state"><h2>No offers here yet</h2><p>Offers will appear here when students interact with your listings.</p><a class="btn btn-primary" href="/marketplace">Browse marketplace</a></div><% } %>
+</main><%- include('../partials/footer', { showTagline: false }) %></body></html>
