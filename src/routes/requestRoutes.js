@@ -47,6 +47,21 @@ router.get("/", asyncHandler(async (req, res) => {
     res.render("pages/requests", { requests, search, category, created: req.query.created === "1" });
 }));
 
+router.get("/mine", asyncHandler(async (req, res) => {
+    const [requests] = await db.execute(
+        "SELECT listing_id, title, category, \`condition\`, description, request_budget, status, created_at " +
+        "FROM listings WHERE user_id = ? AND listing_type = 'request' ORDER BY created_at DESC",
+        [req.session.user.userId]
+    );
+    res.render("pages/requests", {
+        requests,
+        search: "",
+        category: "",
+        created: false,
+        isMine: true
+    });
+}));
+
 router.get("/new", (req, res) => res.render("pages/add-request", {
     categories: CATEGORIES,
     conditions: CONDITIONS
