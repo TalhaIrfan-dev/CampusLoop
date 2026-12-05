@@ -1,0 +1,387 @@
+
+/* =====================================================
+   CAMPUSLOOP — NEW DESIGN FOUNDATION
+   Step 1: Global theme and shared component styling
+   ===================================================== */
+
+:root {
+    /* Main theme */
+    --page: #F7F7F5;
+    --surface: #FFFFFF;
+    --ink: #252A31;
+    --muted: #737B85;
+    --line: #E3E6E9;
+    --shadow: 0 8px 24px rgba(23, 40, 61, 0.06);
+
+    /* Replace the old green theme */
+    --green-950: #17283D;
+    --green-900: #203650;
+    --green-800: #294866;
+    --green-700: #355675;
+    --green-600: #D98245;
+    --lime-500: #D98245;
+    --lime-100: #F9EEE6;
+
+    /* Additional design colors */
+    --navy: #203650;
+    --navy-dark: #17283D;
+    --orange: #D98245;
+    --orange-light: #F9EEE6;
+}
+
+/* Global settings */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Main page container */
+.container {
+    width: min(1200px, calc(100% - 48px));
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Header and navigation */
+.site-header {
+    position: relative;
+    z-index: 10;
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--line);
+}
+
+.nav-wrap {
+    min-height: 76px;
+}
+
+.main-nav a {
+    color: var(--muted);
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.main-nav a:hover,
+.main-nav a.active {
+    color: var(--orange);
+}
+
+/* Shared buttons */
+.btn {
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:hover {
+    transform: none;
+}
+
+.btn-primary {
+    color: #FFFFFF;
+    background: var(--navy);
+    border-color: var(--navy);
+    box-shadow: none;
+}
+
+.btn-primary:hover {
+    color: #FFFFFF;
+    background: var(--navy-dark);
+}
+
+.btn-outline {
+    color: var(--navy);
+    background: #FFFFFF;
+    border-color: var(--line);
+}
+
+.btn-outline:hover {
+    background: #F3F5F7;
+    border-color: #C9D0D8;
+}
+
+.btn-quiet {
+    color: var(--navy);
+}
+
+.btn-quiet:hover {
+    color: var(--orange);
+}
+
+.btn-white {
+    color: var(--navy);
+    background: #FFFFFF;
+}
+
+/* Headings and common text */
+.eyebrow {
+    color: var(--orange);
+    letter-spacing: 1.2px;
+}
+
+.hero-copy h1,
+.page-heading h1,
+.auth-intro h1 {
+    color: var(--navy-dark);
+    letter-spacing: -1.5px;
+}
+
+.hero-copy h1 span,
+.page-heading h1 span,
+.auth-intro h1 span,
+.feature-copy h2 span {
+    color: var(--orange);
+}
+
+.page-heading p,
+.hero-text,
+.feature-copy p {
+    color: var(--muted);
+}
+
+/* Shared cards and panels */
+.category-card,
+.product-card,
+.filter-panel,
+.content-panel,
+.search-panel,
+.listing-form,
+.auth-card,
+.my-listing-card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: none;
+}
+
+.category-card:hover,
+.product-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+/* Product and listing text */
+.category-card strong,
+.product-info h3,
+.detail-info h1,
+.filter-title h2,
+.panel-heading h2,
+.my-listing-content h2 {
+    color: var(--navy-dark);
+}
+
+.product-bottom strong,
+.text-link,
+.filter-title a {
+    color: var(--orange);
+}
+
+.product-category,
+.product-bottom span,
+.seller-line,
+.small-muted {
+    color: var(--muted);
+}
+
+/* Form controls */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+    color: var(--ink);
+    background: #FFFFFF;
+    border: 1px solid #D9DEE3;
+    border-radius: 7px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(32, 54, 80, 0.08);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9AA1A9;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--navy);
+}
+
+/* Forms and section separators */
+.form-section {
+    border-color: var(--line);
+}
+
+.form-section h2 {
+    color: var(--navy-dark);
+}
+
+.form-group label {
+    color: #414952;
+    font-weight: 600;
+}
+
+.form-group small,
+.section-help {
+    color: var(--muted);
+}
+
+/* Marketplace filters */
+.filter-group {
+    border-color: var(--line);
+}
+
+.filter-group h3 {
+    color: var(--navy-dark);
+}
+
+.filter-group label {
+    color: var(--muted);
+}
+
+.listing-toolbar p {
+    color: var(--navy-dark);
+}
+
+.market-empty-state {
+    border-color: var(--line);
+    background: #FFFFFF;
+}
+
+.market-empty-state h2 {
+    color: var(--navy-dark);
+}
+
+.market-empty-state > div {
+    color: var(--orange);
+}
+
+/* Listing status and notices */
+.listing-status {
+    color: #315D46;
+    background: #EAF3ED;
+}
+
+.market-notice {
+    color: #315D46;
+    background: #EFF6F1;
+    border-color: #D5E6DA;
+}
+
+/* Product details */
+.detail-tags span {
+    color: var(--navy);
+    background: #EEF1F4;
+}
+
+.listing-specifications {
+    background: #F5F6F7;
+}
+
+.listing-specifications strong {
+    color: var(--navy-dark);
+}
+
+/* Footer */
+.site-footer {
+    background: #FFFFFF;
+    border-top: 1px solid var(--line);
+}
+
+.footer-brand {
+    color: var(--navy-dark);
+}
+
+.footer-brand span {
+    color: var(--orange);
+}
+
+.footer-wrap p,
+.footer-wrap small {
+    color: var(--muted);
+}
+
+/* Remove old decorative artwork */
+.hero-art,
+.feature-section,
+.auth-decoration,
+.leaf-shape,
+.art-circle,
+.floating-pill,
+.book-stack,
+.delivery-orbit,
+.illustration-books,
+.calculator-art,
+.lamp-art,
+.notes-art,
+.bag-art,
+.mouse-art {
+    display: none !important;
+}
+
+/* Remove old decorative backgrounds */
+.hero-section {
+    background: #FFFFFF;
+}
+
+.stats-strip {
+    background: #FFFFFF;
+    border-color: var(--line);
+}
+
+.category-icon {
+    display: none;
+}
+
+/* Responsive safety */
+img {
+    max-width: 100%;
+}
+
+@media (max-width: 680px) {
+    .container {
+        width: calc(100% - 32px);
+    }
+
+    .nav-wrap {
+        min-height: 68px;
+    }
+}
+
