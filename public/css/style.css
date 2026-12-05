@@ -2809,3 +2809,99 @@ body { background: var(--page); color: var(--ink); }
   .form-actions .btn { flex: 1 1 auto; }
   #chat-messages { padding: 12px; }
 }
+
+
+/* Listing image fallback and new Offers / Requests / Chat surfaces */
+.listing-image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  color: #718096;
+  background: linear-gradient(135deg, #edf3f9, #f8fbff);
+  font-size: 12px;
+  font-weight: 650;
+}
+.placeholder-camera {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 30px;
+  border: 2px solid #7895b2;
+  border-radius: 7px;
+}
+.placeholder-camera::before {
+  position: absolute;
+  top: 7px;
+  left: 11px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #7895b2;
+  border-radius: 50%;
+  content: "";
+}
+.placeholder-camera::after {
+  position: absolute;
+  top: -6px;
+  left: 8px;
+  width: 12px;
+  height: 5px;
+  border-radius: 4px 4px 0 0;
+  background: #7895b2;
+  content: "";
+}
+.listing-image-placeholder small { color: #718096; font-size: 12px; }
+.activity-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 18px 2px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.activity-row:last-child { border-bottom: 0; }
+.activity-text { min-width: 0; width: 100%; }
+.activity-text strong { display: block; margin-bottom: 5px; }
+.activity-text small { display: block; margin-top: 5px; color: #718096; line-height: 1.55; }
+.activity-text p { margin: 8px 0; color: #52657a; font-size: 13px; line-height: 1.7; }
+.activity-text .listing-form { margin-top: 16px; }
+.market-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.market-heading-actions .btn { min-width: 112px; }
+.listing-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border-radius: 30px;
+  color: #1d4e89;
+  background: #eaf1f8;
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: capitalize;
+}
+.content-panel > h2, .content-panel > h3 { margin-top: 0; color: #102a43; }
+.content-panel > p { color: #52657a; font-size: 13px; line-height: 1.75; }
+.form-section { padding: 0 0 22px; }
+.form-section + .form-section { margin-top: 22px; padding-top: 22px; border-top: 1px solid #e2e8f0; }
+.form-section h2 { margin: 0 0 17px; font-size: 16px; }
+.form-section .section-help { margin: -7px 0 18px; color: #718096; font-size: 12px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 12px; padding-top: 8px; }
+.form-actions .btn { min-width: 140px; }
+.listing-specifications p { margin: 9px 0; color: #52657a; font-size: 13px; }
+.listing-specifications strong { color: #163a5f; }
+#chat-messages .activity-row { padding: 14px 0; }
+#chat-messages .activity-text p { margin: 6px 0; }
+#chat-form .form-group { margin-bottom: 12px; }
+#chat-message { min-height: 48px; }
+#chat-form button { min-width: 120px; }
+@media (max-width: 760px) {
+  .page-heading .market-heading-actions { width: 100%; }
+  .market-heading-actions .btn { flex: 1; }
+  .activity-row { padding: 15px 0; }
+  .listing-status { align-self: flex-start; }
+  .form-actions .btn { min-width: 0; }
+  #chat-form { padding: 12px; }
+}
