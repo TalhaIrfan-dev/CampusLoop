@@ -190,34 +190,7 @@
 }
 
 .detail-actions .btn {
-    min-height: 42px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 18px;
-    border-radius: 7px;
-    font-size: 13px;
     text-decoration: none;
-}
-
-.detail-actions .btn-primary {
-    color: #FFFFFF;
-    background: #203650;
-    border: 1px solid #203650;
-}
-
-.detail-actions .btn-primary:hover {
-    background: #17283D;
-}
-
-.detail-actions .btn-outline {
-    color: #203650;
-    background: #FFFFFF;
-    border: 1px solid #203650;
-}
-
-.detail-actions .btn-outline:hover {
-    background: #F7F7F5;
 }
 
 .detail-info .small-muted {
