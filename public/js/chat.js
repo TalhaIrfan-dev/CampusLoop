@@ -24,7 +24,7 @@
 
     function addMessage(message) {
         const article = document.createElement("article");
-        article.className = "activity-row";
+        article.className = "activity-row chat-message " + (Number(message.sender_user_id) === currentUserId ? "chat-message-own" : "chat-message-other");
         const body = document.createElement("div");
         body.className = "activity-text";
         const heading = document.createElement("strong");
