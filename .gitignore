@@ -11,3 +11,5 @@ node_modules/
 # Logs
 *.log
 npm-debug.log*
+# Private chat image uploads (stored outside the public web root)
+storage/chat-images/
