@@ -2,6 +2,7 @@ const express = require("express");
 const db = require("../config/db");
 const transactionService = require("../services/transactionService");
 const imageUpload = require("../config/imageUpload");
+const { sendOfferNotification } = require("../services/emailService");
 const router = express.Router();
 
 function requireAuth(req, res, next) {
@@ -24,7 +25,8 @@ router.post("/listings/:id/offers", requireAuth, imageUpload.single("offeredItem
     const listingId = id(req.params.id);
     if (!listingId) return res.status(404).send("Listing not found.");
     const [rows] = await db.execute(
-        "SELECT listing_id, user_id, listing_type, status FROM listings WHERE listing_id = ?",
+        "SELECT l.listing_id, l.user_id, l.listing_type, l.status, l.title, u.full_name AS owner_name, u.email AS owner_email " +
+        "FROM listings l JOIN users u ON u.user_id = l.user_id WHERE l.listing_id = ?",
         [listingId]
     );
     if (!rows.length || rows[0].status !== "active" || rows[0].listing_type === "request") {
@@ -67,6 +69,12 @@ router.post("/listings/:id/offers", requireAuth, imageUpload.single("offeredItem
             listing.listing_type === "exchange" && !offeredListingId ? offeredItemImagePath : null,
             message || null]
     );
+    void sendOfferNotification({
+        to: listing.owner_email,
+        recipientName: listing.owner_name,
+        senderName: req.session.user.fullName || req.session.user.name || "A CampusLoop student",
+        listingTitle: listing.title
+    });
     res.redirect("/offers/sent?submitted=1");
 }));
 
