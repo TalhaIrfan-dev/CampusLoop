@@ -1799,3 +1799,160 @@ button, a, input, select {
 .hero-grid { min-height: auto; padding-top: 76px; padding-bottom: 76px; }
 .hero-copy { max-width: 720px; }
 .feature-grid { min-height: auto; }
+
+
+/* CampusLoop sidebar navigation + refined navy/white surfaces */
+body {
+  padding-left: 252px;
+}
+.site-header {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  width: 252px;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 0;
+  background: #ffffff;
+}
+.site-header .nav-wrap {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 30px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 38px;
+}
+.site-header .brand {
+  justify-content: center;
+  padding: 8px 0 16px;
+}
+.site-header .brand img {
+  width: 190px;
+  max-width: 100%;
+}
+.site-header .main-nav {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.site-header .main-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 15px;
+  border-radius: 10px;
+  color: #52657a;
+  font-size: 14px;
+  transition: background .2s, color .2s;
+}
+.site-header .main-nav a:hover,
+.site-header .main-nav a.active {
+  color: #163a5f;
+  background: #eaf1f8;
+}
+.site-header .nav-actions {
+  width: 100%;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.site-header .nav-actions form,
+.site-header .nav-actions .btn {
+  width: 100%;
+}
+.site-header .nav-actions .btn {
+  min-height: 45px;
+}
+.auth-body {
+  background: linear-gradient(135deg, #edf3fa 0%, #f8fbff 58%, #ffffff 100%);
+}
+.auth-body .auth-decoration {
+  color: #dce8f5;
+}
+.upload-area {
+  border: 1.5px dashed #9eb5cf;
+  color: #163a5f;
+  background: linear-gradient(135deg, #edf4fb, #f8fbff);
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.upload-area:hover {
+  border-color: #1d4e89;
+  background: #e7f0fa;
+  transform: translateY(-1px);
+}
+.upload-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  margin-bottom: 5px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: #163a5f;
+  font-size: 24px;
+}
+.upload-area input {
+  color: #52657a;
+}
+@media (max-width: 760px) {
+  body { padding-left: 0; }
+  .site-header {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .site-header .nav-wrap {
+    width: min(100% - 32px, 520px);
+    min-height: 0;
+    margin: 0 auto;
+    padding: 12px 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+  }
+  .site-header .brand {
+    justify-content: flex-start;
+    padding: 0;
+  }
+  .site-header .brand img { width: 155px; }
+  .site-header .main-nav {
+    order: 3;
+    width: 100%;
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .site-header .main-nav a {
+    min-height: 38px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .site-header .nav-actions {
+    width: auto;
+    margin: 0 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+  }
+  .site-header .nav-actions form,
+  .site-header .nav-actions .btn { width: auto; }
+  .site-header .nav-actions .btn {
+    min-height: 38px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+}
