@@ -139,7 +139,7 @@ src/
 |---|---|
 | `server.js` | Configures the Express application, middleware, session handling, page routes, and protected routes. |
 | `signup.js` | Handles student registration and the creation of student accounts. |
-| `login.js` | Handles student authentication and login functionality. |
+| `login.js` | Handles student authentication and login functionality. |\n| `routes/requestRoutes.js` | Creates and displays item requests and accepts responses. |\n| `routes/requestResponseRoutes.js` | Handles request response decisions and transaction creation. |\n| `routes/offerRoutes.js` | Handles offer submission, review, acceptance, and rejection. |\n| `routes/transactionRoutes.js` | Handles transaction details, fulfillment selection, status changes, and history. |
 
 ### Future backend organization
 
