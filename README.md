@@ -34,13 +34,15 @@ CampusLoop is being developed incrementally. The following features represent th
 - **Sorting:** Sort marketplace listings by relevant criteria, including price and listing date.
 - **Product Details:** View detailed item information and seller details.
 - **My Listings:** View and manage listings created by the currently logged-in student.
+- **Item Requests:** Publish requests for needed items, browse active requests, and respond using an existing listing or a proposed item.
+- **Offers:** Submit purchase, exchange, and donation offers; view sent and incoming offers; accept or reject incoming offers.
+- **Transaction Management:** Automatically create transactions from accepted offers or request responses, reserve related listings, select pickup or delivery, update transaction status, and view status history.
+- **Dashboard Activity:** Display live listing, offer, completed transaction, and reuse counts with recent transaction activity.
 - **Image Uploads:** Upload and store listing images using Multer.
 - **Protected Routes:** Restrict access to private pages and enforce listing ownership.
 
 ### Planned Features
 
-- **Peer-to-Peer Transactions:** Support buying, selling, exchanging, and donating items.
-- **Offers & Requests:** Allow students to negotiate offers and request needed items.
 - **Smart Delivery Recommendation:** Suggest suitable delivery options based on item and delivery requirements.
 - **Delivery Management:** Manage delivery assignments and status updates.
 - **Enhanced User Dashboard:** Display relevant marketplace and transaction activities.
@@ -119,6 +121,11 @@ CampusLoop/
 ├── src/
 │   ├── config/
 │   │   └── db.js
+│   ├── routes/
+│   │   ├── requestRoutes.js
+│   │   ├── requestResponseRoutes.js
+│   │   ├── offerRoutes.js
+│   │   └── transactionRoutes.js
 │   ├── server.js
 │   ├── signup.js
 │   └── login.js
@@ -138,6 +145,12 @@ CampusLoop/
 │       └── listings/
 │
 ├── database/
+│   ├── database_schema.sql
+│   └── migrations/
+│       └── 001_offers_requests_transactions.sql
+│
+├── scripts/
+│   └── validate.js
 │
 ├── docs/
 │
