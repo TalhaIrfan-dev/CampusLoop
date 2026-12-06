@@ -41,8 +41,8 @@
                        aria-label="Search listings">
 
                 <label class="select-field marketplace-filter-select">
-                    <span>Category</span>
-                    <select name="category">
+                    <span class="sr-only">Category</span>
+                    <select name="category" aria-label="Filter by category">
                         <option value="">All categories</option>
                         <% ['Books', 'Electronics', 'Study supplies', 'Hostel & home', 'Other'].forEach(category => { %>
                             <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>><%= category %></option>
@@ -50,8 +50,8 @@
                     </select>
                 </label>
                 <label class="select-field marketplace-filter-select">
-                    <span>Listing type</span>
-                    <select name="listingType">
+                    <span class="sr-only">Listing type</span>
+                    <select name="listingType" aria-label="Filter by listing type">
                         <option value="">All types</option>
                         <option value="sell" <%= filters.listingType === 'sell' ? 'selected' : '' %>>For sale</option>
                         <option value="exchange" <%= filters.listingType === 'exchange' ? 'selected' : '' %>>Exchange</option>
@@ -59,8 +59,8 @@
                     </select>
                 </label>
                 <label class="select-field marketplace-filter-select">
-                    <span>Condition</span>
-                    <select name="condition">
+                    <span class="sr-only">Condition</span>
+                    <select name="condition" aria-label="Filter by condition">
                         <option value="">Any condition</option>
                         <% ['Like new', 'Good', 'Usable'].forEach(condition => { %>
                             <option value="<%= condition %>" <%= filters.condition === condition ? 'selected' : '' %>><%= condition %></option>
