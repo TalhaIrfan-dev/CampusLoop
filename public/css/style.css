@@ -4960,3 +4960,9 @@ body:has(main.page-main) > main.page-main { flex: 1 0 auto; }
 @media (max-width: 600px) {
   .listing-form .upload-area { min-height: 170px; padding: 20px 12px; }
 }
+
+
+/* Keep mouse-wheel scrolling inside the navigation area. */
+.site-header {
+  overscroll-behavior-y: contain;
+}
