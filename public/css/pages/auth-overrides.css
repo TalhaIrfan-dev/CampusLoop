@@ -224,3 +224,36 @@
   }
 }
 
+
+/* Password visibility control */
+.auth-body .password-input-wrapper { position: relative; display: flex; align-items: center; }
+.auth-body .password-input-wrapper input { padding-right: 68px !important; }
+.auth-body .password-toggle {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  padding: 5px 7px; border: 0; border-radius: 6px; color: #1d4e89;
+  background: transparent; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.auth-body .password-toggle:hover { background: #edf3f9; }
+.auth-body .password-toggle:focus-visible { outline: 2px solid #47749f; outline-offset: 2px; }
+
+/* Invalid login popup */
+.auth-modal-backdrop {
+  position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center;
+  justify-content: center; padding: 20px; background: rgba(12, 27, 43, .58);
+}
+.auth-error-modal {
+  width: min(100%, 420px); padding: 32px; border: 1px solid #e0e8f1;
+  border-radius: 20px; background: #fff; box-shadow: 0 24px 70px rgba(10, 30, 50, .25);
+  text-align: center; animation: auth-modal-appear .18s ease-out;
+}
+.auth-error-icon {
+  width: 46px; height: 46px; display: grid; place-items: center; margin: 0 auto 16px;
+  border-radius: 50%; color: #9a3412; background: #fff0e8; font-size: 25px; font-weight: 800;
+}
+.auth-error-modal h2 { margin: 0 0 9px; color: #102a43; font-size: 22px; }
+.auth-error-modal p { margin: 0 0 22px; color: #667b90; font-size: 14px; line-height: 1.6; }
+.auth-error-modal .btn { min-width: 130px; min-height: 44px; }
+@keyframes auth-modal-appear {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}

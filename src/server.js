@@ -175,7 +175,7 @@ function validateListingInput(body) {
 
 // Public pages
 app.get("/", (req, res) => res.render("pages/home"));
-app.get("/login", (req, res) => res.render("pages/login"));
+app.get("/login", (req, res) => res.render("pages/login", { loginError: req.query.error === "invalid" }));
 app.get("/signup", (req, res) => res.render("pages/signup"));
 
 // Marketplace: search, filters and sorting are all handled with parameterized SQL.

@@ -27,7 +27,7 @@ router.post("/", async (req, res) => {
 
         // Check whether account exists
         if (users.length === 0) {
-            return res.status(401).send("Invalid email or password.");
+            return res.redirect("/login?error=invalid");
         }
 
         const user = users[0];
@@ -39,7 +39,7 @@ router.post("/", async (req, res) => {
         );
 
         if (!passwordMatches) {
-            return res.status(401).send("Invalid email or password.");
+            return res.redirect("/login?error=invalid");
         }
 
         // Regenerate session to prevent session fixation

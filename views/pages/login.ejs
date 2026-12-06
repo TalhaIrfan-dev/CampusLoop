@@ -48,13 +48,18 @@
 
                 <div class="form-group">
                     <label for="login-password">Password</label>
-                    <input
-                        id="login-password"
-                        name="password"
-                        type="password"
-                        placeholder="Enter your password"
-                        required
-                    >
+                    <div class="password-input-wrapper">
+                        <input
+                            id="login-password"
+                            name="password"
+                            type="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button class="password-toggle" type="button" data-password-toggle="login-password"
+                            aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
                 </div>
 
                 <div class="form-row form-row-between">
@@ -86,5 +91,18 @@
 
     <%- include('../partials/footer', { showTagline: false }) %>
 
+    <% if (loginError) { %>
+        <div class="auth-modal-backdrop" id="login-error-modal" role="presentation">
+            <section class="auth-error-modal" role="alertdialog" aria-modal="true"
+                aria-labelledby="login-error-title" aria-describedby="login-error-message">
+                <div class="auth-error-icon" aria-hidden="true">!</div>
+                <h2 id="login-error-title">Unable to log in</h2>
+                <p id="login-error-message">The email or password you entered is incorrect. Please try again.</p>
+                <button type="button" class="btn btn-primary" id="close-login-error">Try again</button>
+            </section>
+        </div>
+    <% } %>
+
+    <script src="/js/auth-ui.js" defer></script>
 </body>
 </html>

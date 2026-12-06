@@ -92,15 +92,19 @@
 
                 <div class="form-group">
                     <label for="signup-password">Password</label>
-                    <input
-                        id="signup-password"
-                        name="password"
-                        type="password"
-                        placeholder="Create a password"
-                        autocomplete="new-password"
-                        minlength="8"
-                        required
-                    >
+                    <div class="password-input-wrapper">
+                        <input
+                            id="signup-password"
+                            name="password"
+                            type="password"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+                        <button class="password-toggle" type="button" data-password-toggle="signup-password"
+                            aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
                 </div>
 
                 <label class="check-label terms-check">
@@ -128,5 +132,6 @@
 
     <%- include('../partials/footer', { showTagline: false }) %>
 
+    <script src="/js/auth-ui.js" defer></script>
 </body>
 </html>
