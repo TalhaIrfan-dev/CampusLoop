@@ -4,10 +4,15 @@
 <%- include('../partials/navbar', { activePage: 'messages', showLogin: false, showSignup: false, showCreateListing: true }) %>
 <main class="container page-main"><div class="page-heading"><div><span class="eyebrow">Private conversations</span><h1>Messages</h1>
 <p>Chat is available after an offer or request response is accepted.</p></div></div>
-<% if (conversations.length) { %><section class="content-panel">
-<% conversations.forEach(item => { %><a class="activity-row" href="/messages/<%= item.conversation_id %>" style="display:block;color:inherit;text-decoration:none">
-<div class="activity-text"><strong><%= item.other_name %> · <%= item.item_title_snapshot %></strong>
-<small><%= item.last_message || 'Start your conversation' %></small>
-<small><%= item.last_message_at ? new Date(item.last_message_at).toLocaleString('en-PK') : 'Conversation created' %> · <%= item.unread_count %> unread</small></div></a><% }) %>
+<% if (conversations.length) { %><section class="messages-grid" aria-label="Your conversations">
+<% conversations.forEach(item => { %><a class="message-card" href="/messages/<%= item.conversation_id %>">
+<div class="message-card-avatar" aria-hidden="true"><%= (item.other_name || 'U').trim().charAt(0).toUpperCase() %></div>
+<div class="message-card-content">
+<div class="message-card-heading"><strong><%= item.other_name %></strong><span class="message-card-date"><%= item.last_message_at ? new Date(item.last_message_at).toLocaleDateString('en-PK') : 'New chat' %></span></div>
+<span class="message-card-item"><%= item.item_title_snapshot %></span>
+<p><%= item.last_message || 'Start your conversation' %></p>
+</div>
+<% if (Number(item.unread_count) > 0) { %><span class="message-unread-badge"><%= item.unread_count %> unread</span><% } %>
+</a><% }) %>
 </section><% } else { %><div class="market-empty-state"><h2>No conversations yet</h2><p>When an offer or request response is accepted, a private conversation will appear here.</p><a class="btn btn-primary" href="/marketplace">Browse marketplace</a></div><% } %>
 </main><%- include('../partials/footer', { showTagline: false }) %></body></html>
