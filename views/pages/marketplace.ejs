@@ -40,73 +40,37 @@
                        placeholder="Search books, calculators, hostel items..."
                        aria-label="Search listings">
 
-                <label class="select-field">
-                    <span class="sr-only">Category</span>
+                <label class="select-field marketplace-filter-select">
+                    <span>Category</span>
                     <select name="category">
                         <option value="">All categories</option>
                         <% ['Books', 'Electronics', 'Study supplies', 'Hostel & home', 'Other'].forEach(category => { %>
-                            <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>>
-                                <%= category %>
-                            </option>
+                            <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>><%= category %></option>
                         <% }) %>
                     </select>
                 </label>
-                <button class="btn btn-primary" type="submit">Search</button>
+                <label class="select-field marketplace-filter-select">
+                    <span>Listing type</span>
+                    <select name="listingType">
+                        <option value="">All types</option>
+                        <option value="sell" <%= filters.listingType === 'sell' ? 'selected' : '' %>>For sale</option>
+                        <option value="exchange" <%= filters.listingType === 'exchange' ? 'selected' : '' %>>Exchange</option>
+                        <option value="donate" <%= filters.listingType === 'donate' ? 'selected' : '' %>>Free / donation</option>
+                    </select>
+                </label>
+                <label class="select-field marketplace-filter-select">
+                    <span>Condition</span>
+                    <select name="condition">
+                        <option value="">Any condition</option>
+                        <% ['Like new', 'Good', 'Usable'].forEach(condition => { %>
+                            <option value="<%= condition %>" <%= filters.condition === condition ? 'selected' : '' %>><%= condition %></option>
+                        <% }) %>
+                    </select>
+                </label>
+                <button class="btn btn-primary marketplace-search-button" type="submit">Search</button>
             </div>
 
             <div class="market-layout">
-                <aside class="filter-panel">
-                    <div class="filter-title">
-                        <h2>Filters</h2>
-                    </div>
-
-                    <div class="filter-row">
-                        <div class="filter-group filter-chip-group">
-                            <h3>Listing type</h3>
-                            <label>
-                                <input type="radio" name="listingType" value=""
-                                       <%= !filters.listingType ? 'checked' : '' %>>
-                                All types
-                            </label>
-                            <label>
-                                <input type="radio" name="listingType" value="sell"
-                                       <%= filters.listingType === 'sell' ? 'checked' : '' %>>
-                                For sale
-                            </label>
-                            <label>
-                                <input type="radio" name="listingType" value="exchange"
-                                       <%= filters.listingType === 'exchange' ? 'checked' : '' %>>
-                                Exchange
-                            </label>
-                            <label>
-                                <input type="radio" name="listingType" value="donate"
-                                       <%= filters.listingType === 'donate' ? 'checked' : '' %>>
-                                Free / donation
-                            </label>
-                        </div>
-                        <a class="btn btn-primary filter-action" href="/marketplace">Reset</a>
-                    </div>
-
-                    <div class="filter-row">
-                        <div class="filter-group filter-chip-group">
-                            <h3>Condition</h3>
-                            <label>
-                                <input type="radio" name="condition" value=""
-                                       <%= !filters.condition ? 'checked' : '' %>>
-                                Any condition
-                            </label>
-                            <% ['Like new', 'Good', 'Usable'].forEach(condition => { %>
-                                <label>
-                                    <input type="radio" name="condition" value="<%= condition %>"
-                                           <%= filters.condition === condition ? 'checked' : '' %>>
-                                    <%= condition %>
-                                </label>
-                            <% }) %>
-                        </div>
-                        <button class="btn btn-primary filter-action" type="submit">Apply filters</button>
-                    </div>
-                </aside>        </aside>
-
                 <section class="listing-area">
                     <div class="listing-toolbar">
                         <p>
