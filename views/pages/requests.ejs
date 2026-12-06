@@ -27,7 +27,7 @@
         <% if (requests.length) { %>
             <div class="my-listings-grid">
                 <% requests.forEach(item => { %>
-                    <article class="my-listing-card"><div class="my-listing-content">
+                    <article class="my-listing-card request-card"><div class="request-card-content">
                         <span class="product-category"><%= item.category %> · Item request</span>
                         <h2><a href="/requests/<%= item.listing_id %>"><%= item.title %></a></h2>
                         <p><%= item.description %></p>
