@@ -4880,3 +4880,83 @@ body:has(main.page-main) > main.page-main { flex: 1 0 auto; }
   }
   .page-main:has(> .detail-layout) .make-offer-section-wrap { margin-top: 22px; }
 }
+
+
+/* Create listing: make the item photo picker feel simple and intentional. */
+.listing-form .form-section:has(.upload-area) {
+  padding-bottom: 24px;
+}
+.listing-form .form-section:has(.upload-area) h2 {
+  margin-bottom: 12px;
+}
+.listing-form .upload-area {
+  box-sizing: border-box;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 18px;
+  border: 1.5px dashed #c8d5df;
+  border-radius: 14px;
+  background: #f8fafc;
+  color: #36536d;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease;
+}
+.listing-form .upload-area:hover {
+  border-color: #8da9c0;
+  background: #f3f7fa;
+  transform: none;
+}
+.listing-form .upload-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0 0 3px;
+  border-radius: 50%;
+  background: #eaf0f5;
+  color: #365c7a;
+  font-size: 22px;
+  line-height: 1;
+}
+.listing-form .upload-area strong {
+  color: #294b67;
+  font-size: 14px;
+  font-weight: 750;
+}
+.listing-form .upload-area small {
+  color: #8292a0;
+  font-size: 11px;
+}
+.listing-form .upload-area input[type="file"] {
+  box-sizing: border-box;
+  width: min(100%, 290px);
+  max-width: 100%;
+  min-height: 0;
+  margin: 5px 0 0;
+  padding: 7px;
+  border: 1px solid #dce5ec;
+  border-radius: 9px;
+  background: #fff;
+  color: #657b8e;
+  font-size: 11px;
+  cursor: pointer;
+}
+.listing-form .upload-area input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: #eaf0f5;
+  color: #294b67;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .listing-form .upload-area { min-height: 170px; padding: 20px 12px; }
+}
