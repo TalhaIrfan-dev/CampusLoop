@@ -15,12 +15,13 @@
     }) %>
 
     <main class="container page-main">
-        <div class="breadcrumb">
-            <a href="/marketplace">Marketplace</a> / <%= listing.category %> / <%= listing.title %>
+        <div class="product-detail-navigation">
+            <a class="btn btn-outline product-back-button" href="/marketplace" aria-label="Back to Marketplace">← Back to Marketplace</a>
+            <div class="breadcrumb"><a href="/marketplace">Marketplace</a> / <%= listing.category %> / <%= listing.title %></div>
         </div>
 
         <div class="detail-layout">
-            <div class="detail-image dynamic-detail-image">
+            <div class="detail-image dynamic-detail-image product-detail-image">
                 <% if (listing.image_path) { %>
                     <img src="<%= listing.image_path %>" alt="<%= listing.title %>">
                 <% } else { %>
@@ -84,9 +85,9 @@
                     <% } %>
                 </div>
                 <% if (isLoggedIn && Number(currentUser.userId) !== Number(listing.user_id) && listing.status === 'active') { %>
-                    <section class="content-panel" style="margin-top:24px">
-                        <h3>Make an offer</h3>
-                        <form class="listing-form" method="POST" enctype="multipart/form-data" action="/listings/<%= listing.listing_id %>/offers">
+                    <section class="content-panel make-offer-panel">
+                        <div class="make-offer-heading"><span class="make-offer-eyebrow">INTERESTED IN THIS ITEM?</span><h3>Make an offer</h3><p>Share your offer with the seller. They will review it and get back to you.</p></div>
+                        <form class="listing-form make-offer-form" method="POST" enctype="multipart/form-data" action="/listings/<%= listing.listing_id %>/offers">
                             <% if (listing.listing_type === 'sell') { %>
                                 <div class="form-group"><label for="proposed-amount">Your offer (PKR)</label>
                                     <input id="proposed-amount" name="proposedAmount" type="number" min="0" step="0.01" required></div>
