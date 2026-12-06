@@ -84,32 +84,36 @@
                         <a class="btn btn-primary btn-large" href="/login">Log in to make an offer</a>
                     <% } %>
                 </div>
-                <% if (isLoggedIn && Number(currentUser.userId) !== Number(listing.user_id) && listing.status === 'active') { %>
-                    <section class="content-panel make-offer-panel">
-                        <div class="make-offer-heading"><span class="make-offer-eyebrow">INTERESTED IN THIS ITEM?</span><h3>Make an offer</h3><p>Share your offer with the seller. They will review it and get back to you.</p></div>
-                        <form class="listing-form make-offer-form" method="POST" enctype="multipart/form-data" action="/listings/<%= listing.listing_id %>/offers">
-                            <% if (listing.listing_type === 'sell') { %>
-                                <div class="form-group"><label for="proposed-amount">Your offer (PKR)</label>
-                                    <input id="proposed-amount" name="proposedAmount" type="number" min="0" step="0.01" required></div>
-                            <% } else if (listing.listing_type === 'exchange') { %>
-                                <div class="form-group"><label for="offered-listing">Exchange with an existing listing (optional)</label>
-                                    <select id="offered-listing" name="offeredListingId"><option value="">I want to propose another item</option>
-                                        <% myListings.forEach(item => { %><option value="<%= item.listing_id %>"><%= item.title %></option><% }) %>
-                                    </select></div>
-                                <div id="proposed-exchange-fields">
-                                    <div class="form-group"><label for="offered-title">Proposed item title</label><input id="offered-title" name="offeredItemTitle" maxlength="150"></div>
-                                    <div class="form-group"><label for="offered-description">Proposed item description</label><textarea id="offered-description" name="offeredItemDescription" maxlength="2000" rows="3"></textarea></div>
-                                    <div class="form-group"><label for="offered-item-image">Picture of your offered item (optional)</label><input id="offered-item-image" name="offeredItemImage" type="file" accept="image/jpeg,image/png,image/webp"><small class="small-muted">JPG, PNG or WEBP · Maximum 5 MB.</small></div>
-                                </div>
-                            <% } %>
-                            <div class="form-group"><label for="offer-message">Message (optional)</label>
-                                <textarea id="offer-message" name="message" maxlength="2000" rows="3"></textarea></div>
-                            <button class="btn btn-primary" type="submit"><%= listing.listing_type === 'donate' ? 'Request this donation' : listing.listing_type === 'exchange' ? 'Send exchange offer' : 'Submit offer' %></button>
-                        </form>
-                    </section>
-                <% } %>
                 <p class="small-muted">Offers are handled through CampusLoop. You can track submitted offers from your account.</p>
+
             </section>
+        </div>
+
+        <div class="make-offer-section-wrap">
+            <% if (isLoggedIn && Number(currentUser.userId) !== Number(listing.user_id) && listing.status === 'active') { %>
+                <section class="content-panel make-offer-panel">
+                    <div class="make-offer-heading"><span class="make-offer-eyebrow">INTERESTED IN THIS ITEM?</span><h3>Make an offer</h3><p>Share your offer with the seller. They will review it and get back to you.</p></div>
+                    <form class="listing-form make-offer-form" method="POST" enctype="multipart/form-data" action="/listings/<%= listing.listing_id %>/offers">
+                        <% if (listing.listing_type === 'sell') { %>
+                            <div class="form-group"><label for="proposed-amount">Your offer (PKR)</label>
+                                <input id="proposed-amount" name="proposedAmount" type="number" min="0" step="0.01" required></div>
+                        <% } else if (listing.listing_type === 'exchange') { %>
+                            <div class="form-group"><label for="offered-listing">Exchange with an existing listing (optional)</label>
+                                <select id="offered-listing" name="offeredListingId"><option value="">I want to propose another item</option>
+                                    <% myListings.forEach(item => { %><option value="<%= item.listing_id %>"><%= item.title %></option><% }) %>
+                                </select></div>
+                            <div id="proposed-exchange-fields">
+                                <div class="form-group"><label for="offered-title">Proposed item title</label><input id="offered-title" name="offeredItemTitle" maxlength="150"></div>
+                                <div class="form-group"><label for="offered-description">Proposed item description</label><textarea id="offered-description" name="offeredItemDescription" maxlength="2000" rows="3"></textarea></div>
+                                <div class="form-group"><label for="offered-item-image">Picture of your offered item (optional)</label><input id="offered-item-image" name="offeredItemImage" type="file" accept="image/jpeg,image/png,image/webp"><small class="small-muted">JPG, PNG or WEBP · Maximum 5 MB.</small></div>
+                            </div>
+                        <% } %>
+                        <div class="form-group"><label for="offer-message">Message (optional)</label>
+                            <textarea id="offer-message" name="message" maxlength="2000" rows="3"></textarea></div>
+                        <button class="btn btn-primary" type="submit"><%= listing.listing_type === 'donate' ? 'Request this donation' : listing.listing_type === 'exchange' ? 'Send exchange offer' : 'Submit offer' %></button>
+                    </form>
+                </section>
+            <% } %>
         </div>
     </main>
 
