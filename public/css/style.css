@@ -4199,3 +4199,42 @@ body:has(main.page-main) > main.page-main { flex: 1 0 auto; }
   .marketplace-filter-row { grid-template-columns: 1fr; }
   .marketplace-type-tabs { grid-column: auto; }
 }
+
+
+/* Keep the marketplace search as one visible textbox (no nested frame or icon). */
+.marketplace-search-box {
+  display: block !important;
+  height: auto;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.marketplace-search-box:focus-within {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.marketplace-search-box .search-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 58px;
+  padding: 0 22px;
+  border: 1px solid #e0e6ed !important;
+  border-radius: 16px;
+  outline: 0;
+  background: #f8fafc !important;
+  color: #263f59;
+  font-size: 16px;
+  box-shadow: none;
+}
+.marketplace-search-box .search-input:focus {
+  border-color: #a9bfd5 !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(29, 78, 137, .07);
+}
+@media (max-width: 650px) {
+  .marketplace-search-box .search-input { height: 54px; padding: 0 15px; }
+}
