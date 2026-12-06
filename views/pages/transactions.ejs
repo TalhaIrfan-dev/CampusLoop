@@ -10,8 +10,12 @@
 <article class="transaction-card">
     <div class="transaction-card-top"><span class="transaction-type"><%= item.transaction_type %></span><span class="listing-status status-<%= item.status %>"><%= item.status %></span></div>
     <h2><a href="/transactions/<%= item.transaction_id %>"><%= item.item_title_snapshot %></a></h2>
-    <div class="transaction-participants"><div><span>Buyer / requester</span><strong><%= item.buyer_name %></strong></div><div><span>Seller / responder</span><strong><%= item.seller_name %></strong></div></div>
-    <div class="transaction-card-bottom"><small><%= new Date(item.created_at).toLocaleDateString('en-PK') %></small><a class="btn btn-outline" href="/transactions/<%= item.transaction_id %>">View details</a></div>
+    <div class="transaction-info-row">
+        <div class="transaction-info-item"><span>Buyer / requester</span><strong><%= item.buyer_name %></strong></div>
+        <div class="transaction-info-item"><span>Seller / responder</span><strong><%= item.seller_name %></strong></div>
+        <div class="transaction-info-item"><span>Created on</span><strong><%= new Date(item.created_at).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' }) %></strong></div>
+    </div>
+    <div class="transaction-card-bottom"><a class="btn btn-outline" href="/transactions/<%= item.transaction_id %>">View transaction details</a></div>
 </article>
 <% }) %>
 </section>
