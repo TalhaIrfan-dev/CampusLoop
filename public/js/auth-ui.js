@@ -14,6 +14,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById("login-error-modal");
     const closeButton = document.getElementById("close-login-error");
     if (modal && closeButton) {
+        // The error has already been rendered. Remove its query flag so refresh
+        // does not reopen the same dialog.
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.delete("error");
+        window.history.replaceState(
+            {},
+            document.title,
+            currentUrl.pathname + currentUrl.search + currentUrl.hash
+        );
         const closeModal = () => {
             modal.remove();
             document.getElementById("login-password")?.focus();
