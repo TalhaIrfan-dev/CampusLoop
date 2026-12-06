@@ -175,7 +175,17 @@ function validateListingInput(body) {
 
 // Public pages
 app.get("/", (req, res) => res.render("pages/home"));
-app.get("/login", (req, res) => res.render("pages/login", { loginError: req.query.error === "invalid" }));
+app.get("/login", (req, res) => {
+    const loginEmail = req.session.loginEmail || "";
+
+    // Use the saved email only once; the password is never stored in the session.
+    delete req.session.loginEmail;
+
+    res.render("pages/login", {
+        loginError: req.query.error === "invalid",
+        loginEmail
+    });
+});
 app.get("/signup", (req, res) => res.render("pages/signup"));
 
 // Marketplace: search, filters and sorting are all handled with parameterized SQL.
