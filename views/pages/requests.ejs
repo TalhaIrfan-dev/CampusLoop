@@ -27,15 +27,26 @@
         <% if (requests.length) { %>
             <div class="my-listings-grid">
                 <% requests.forEach(item => { %>
-                    <article class="my-listing-card request-card"><div class="request-card-content">
-                        <span class="product-category"><%= item.category %> · Item request</span>
+                    <article class="request-card">
+                        <div class="request-card-header">
+                            <span class="request-category"><%= item.category %></span>
+                            <span class="request-kind">Wanted item</span>
+                        </div>
                         <h2><a href="/requests/<%= item.listing_id %>"><%= item.title %></a></h2>
-                        <p><%= item.description %></p>
-                        <p class="my-listing-meta">Acceptable condition: <%= item.condition || 'Any' %></p>
-                        <strong><%= item.request_budget === null ? 'Budget flexible' : 'Budget up to PKR ' + Number(item.request_budget).toLocaleString('en-PK') %></strong>
-                        <% if (!isMine) { %><p class="seller-line">Requested by <%= item.requester_name %> · <%= item.department %></p><% } else { %><p class="seller-line">Status: <%= item.status %></p><% } %>
-                        <a class="btn btn-outline" href="/requests/<%= item.listing_id %>">View request</a>
-                    </div></article>
+                        <p class="request-description"><%= item.description %></p>
+                        <div class="request-detail-grid">
+                            <div class="request-detail"><span>Acceptable condition</span><strong><%= item.condition || 'Any condition' %></strong></div>
+                            <div class="request-detail request-budget"><span>Requested budget</span><strong><%= item.request_budget === null ? 'Flexible' : 'PKR ' + Number(item.request_budget).toLocaleString('en-PK') %></strong></div>
+                        </div>
+                        <div class="request-card-footer">
+                            <div class="request-owner">
+                                <span><%= isMine ? 'Your request' : 'Requested by' %></span>
+                                <strong><%= isMine ? item.status : item.requester_name %></strong>
+                                <% if (!isMine) { %><small><%= item.department %></small><% } %>
+                            </div>
+                            <a class="btn btn-primary" href="/requests/<%= item.listing_id %>">View request</a>
+                        </div>
+                    </article>
                 <% }) %>
             </div>
         <% } else { %>
