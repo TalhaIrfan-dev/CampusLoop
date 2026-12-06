@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,41 +7,84 @@
     <title>Log in | CampusLoop</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="auth-body auth-page">
+
+<body class="auth-body">
+
     <%- include('../partials/navbar', { activePage: '', showLogin: false, showSignup: true, showCreateListing: false }) %>
-    <main class="auth-layout container auth-layout-redesign">
-        <section class="auth-intro auth-intro-redesign">
-            <span class="eyebrow">WELCOME BACK TO YOUR CAMPUS</span>
-            <h1>Your campus.<br><span>Your community.</span></h1>
-            <p>Sign in to manage your listings, connect with fellow students, and keep useful things moving around campus.</p>
-            <div class="auth-benefit-list">
-                <div><span>↗</span><strong>Discover items from students</strong></div>
-                <div><span>⇄</span><strong>Exchange, donate, or sell</strong></div>
-                <div><span>▱</span><strong>Connect through private messages</strong></div>
-            </div>
+
+    <main class="auth-layout container">
+
+        <section class="auth-intro">
+            <span class="eyebrow">Welcome back</span>
+
+            <h1>Your campus<br><span>loop awaits.</span></h1>
+
+            <p>
+                Sign in to manage your listings, connect with students,
+                and keep useful things moving.
+            </p>
+
+            <div class="auth-decoration">↻</div>
         </section>
-        <section class="auth-card auth-card-redesign">
-            <span class="eyebrow">STUDENT ACCESS</span>
-            <h2>Welcome back</h2>
-            <p class="form-subtitle">Use your university account details to continue.</p>
+
+        <section class="auth-card">
+            <h2>Log in to CampusLoop</h2>
+            <p class="form-subtitle">
+                Use your student account details to continue.
+            </p>
+
             <form action="/auth/login" method="POST">
+
                 <div class="form-group">
                     <label for="login-email">University email</label>
-                    <input id="login-email" name="email" type="email" placeholder="name@university.edu" autocomplete="email" required>
+                    <input
+                        id="login-email"
+                        name="email"
+                        type="email"
+                        placeholder="name@university.edu"
+                        required
+                    >
                 </div>
+
                 <div class="form-group">
                     <label for="login-password">Password</label>
-                    <input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                    <input
+                        id="login-password"
+                        name="password"
+                        type="password"
+                        placeholder="Enter your password"
+                        required
+                    >
                 </div>
+
                 <div class="form-row form-row-between">
-                    <label class="check-label"><input type="checkbox" name="remember"> Remember me</label>
-                    <span class="auth-security-note">Your student account stays private.</span>
+                    <label class="check-label">
+                        <input type="checkbox" name="remember">
+                        Remember me
+                    </label>
+
+                    <a href="#" class="text-link">Forgot password?</a>
                 </div>
-                <button class="btn btn-primary btn-full" type="submit">Log in to CampusLoop <span>→</span></button>
+
+                <button class="btn btn-primary btn-full" type="submit">
+                    Log in
+                </button>
+
             </form>
-            <p class="auth-switch">New to CampusLoop? <a href="/signup">Create an account</a></p>
+
+            <p class="auth-switch">
+                New to CampusLoop?
+                <a href="/signup">Create an account</a>
+            </p>
+
+            <p class="demo-note">
+                Frontend preview: authentication will be connected later.
+            </p>
         </section>
+
     </main>
+
     <%- include('../partials/footer', { showTagline: false }) %>
+
 </body>
 </html>
