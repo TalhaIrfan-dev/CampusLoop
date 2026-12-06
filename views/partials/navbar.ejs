@@ -48,3 +48,16 @@
 
     </div>
 </header>
+
+<script>
+  // Do not let wheel events over a non-scrollable navbar move the page.
+  (() => {
+    const header = document.querySelector('.site-header');
+    if (!header || header.dataset.wheelGuard === 'true') return;
+    header.dataset.wheelGuard = 'true';
+    header.addEventListener('wheel', (event) => {
+      const canScrollVertically = header.scrollHeight > header.clientHeight + 1;
+      if (!canScrollVertically) event.preventDefault();
+    }, { passive: false });
+  })();
+</script>
