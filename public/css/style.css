@@ -4640,3 +4640,17 @@ body:has(main.page-main) > main.page-main { flex: 1 0 auto; }
   .product-detail-image img { min-height: 260px; max-height: 390px; padding: 14px; }
   .make-offer-form .btn { width: 100%; }
 }
+
+
+/* Center the Make an Offer panel below the complete product detail layout. */
+.make-offer-section-wrap {
+  width: min(100%, 760px);
+  margin: 34px auto 0;
+}
+.make-offer-section-wrap .make-offer-panel {
+  width: 100%;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .make-offer-section-wrap { width: 100%; margin-top: 24px; }
+}
