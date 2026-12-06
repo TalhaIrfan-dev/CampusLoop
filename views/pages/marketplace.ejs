@@ -34,41 +34,67 @@
         <% } %>
 
         <form class="marketplace-form" action="/marketplace" method="GET">
-            <div class="search-panel">
-                <input class="search-input" type="search" name="search"
-                       value="<%= filters.search %>"
-                       placeholder="Search books, calculators, hostel items..."
-                       aria-label="Search listings">
+            <div class="marketplace-filter-card">
+                <div class="marketplace-search-row">
+                    <label class="marketplace-search-box">
+                        <span class="marketplace-search-icon" aria-hidden="true">⌕</span>
+                        <input class="search-input" type="search" name="search"
+                               value="<%= filters.search %>"
+                               placeholder="Search books, calculators, hostel items..."
+                               aria-label="Search listings">
+                    </label>
+                    <button class="btn btn-primary marketplace-search-button" type="submit">
+                        Search <span aria-hidden="true">→</span>
+                    </button>
+                </div>
 
-                <label class="select-field marketplace-filter-select">
-                    <span class="sr-only">Category</span>
-                    <select name="category" aria-label="Filter by category">
-                        <option value="">All categories</option>
-                        <% ['Books', 'Electronics', 'Study supplies', 'Hostel & home', 'Other'].forEach(category => { %>
-                            <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>><%= category %></option>
-                        <% }) %>
-                    </select>
-                </label>
-                <label class="select-field marketplace-filter-select">
-                    <span class="sr-only">Listing type</span>
-                    <select name="listingType" aria-label="Filter by listing type">
-                        <option value="">All types</option>
-                        <option value="sell" <%= filters.listingType === 'sell' ? 'selected' : '' %>>For sale</option>
-                        <option value="exchange" <%= filters.listingType === 'exchange' ? 'selected' : '' %>>Exchange</option>
-                        <option value="donate" <%= filters.listingType === 'donate' ? 'selected' : '' %>>Free / donation</option>
-                    </select>
-                </label>
-                <label class="select-field marketplace-filter-select">
-                    <span class="sr-only">Condition</span>
-                    <select name="condition" aria-label="Filter by condition">
-                        <option value="">Any condition</option>
-                        <% ['Like new', 'Good', 'Usable'].forEach(condition => { %>
-                            <option value="<%= condition %>" <%= filters.condition === condition ? 'selected' : '' %>><%= condition %></option>
-                        <% }) %>
-                    </select>
-                </label>
-                <button class="btn btn-primary marketplace-search-button" type="submit">Search</button>
+                <div class="marketplace-filter-divider"></div>
+
+                <div class="marketplace-filter-row">
+                    <label class="select-field marketplace-filter-select">
+                        <span class="sr-only">Category</span>
+                        <select name="category" aria-label="Filter by category">
+                            <option value="">All categories</option>
+                            <% ['Books', 'Electronics', 'Study supplies', 'Hostel & home', 'Other'].forEach(category => { %>
+                                <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>><%= category %></option>
+                            <% }) %>
+                        </select>
+                    </label>
+                    <label class="select-field marketplace-filter-select">
+                        <span class="sr-only">Listing type</span>
+                        <select name="listingType" aria-label="Filter by listing type" id="marketplace-listing-type">
+                            <option value="">All types</option>
+                            <option value="sell" <%= filters.listingType === 'sell' ? 'selected' : '' %>>For sale</option>
+                            <option value="exchange" <%= filters.listingType === 'exchange' ? 'selected' : '' %>>Exchange</option>
+                            <option value="donate" <%= filters.listingType === 'donate' ? 'selected' : '' %>>Free / donation</option>
+                        </select>
+                    </label>
+                    <label class="select-field marketplace-filter-select">
+                        <span class="sr-only">Condition</span>
+                        <select name="condition" aria-label="Filter by condition">
+                            <option value="">Any condition</option>
+                            <% ['Like new', 'Good', 'Usable'].forEach(condition => { %>
+                                <option value="<%= condition %>" <%= filters.condition === condition ? 'selected' : '' %>><%= condition %></option>
+                            <% }) %>
+                        </select>
+                    </label>
+                    <div class="marketplace-type-tabs" role="group" aria-label="Quick listing type filter">
+                        <button type="button" class="marketplace-type-tab <%= !filters.listingType ? 'active' : '' %>" data-listing-type="">All</button>
+                        <button type="button" class="marketplace-type-tab <%= filters.listingType === 'sell' ? 'active' : '' %>" data-listing-type="sell">For sale</button>
+                        <button type="button" class="marketplace-type-tab <%= filters.listingType === 'exchange' ? 'active' : '' %>" data-listing-type="exchange">Exchange</button>
+                        <button type="button" class="marketplace-type-tab <%= filters.listingType === 'donate' ? 'active' : '' %>" data-listing-type="donate">Free</button>
+                    </div>
+                </div>
             </div>
+            <script>
+                document.querySelectorAll('.marketplace-type-tab').forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const typeSelect = document.getElementById('marketplace-listing-type');
+                        typeSelect.value = tab.dataset.listingType;
+                        typeSelect.form.submit();
+                    });
+                });
+            </script>
 
             <div class="market-layout">
                 <section class="listing-area">
