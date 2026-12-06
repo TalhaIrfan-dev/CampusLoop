@@ -25,7 +25,7 @@
     function addMessage(message) {
         if (list.querySelector('[data-message-id="' + message.message_id + '"]')) return;
         const article = document.createElement("article");
-        article.className = "activity-row";
+        article.className = "activity-row chat-message " + (Number(message.sender_user_id) === currentUserId ? "chat-message-own" : "chat-message-other");
         article.dataset.messageId = message.message_id;
         const body = document.createElement("div");
         body.className = "activity-text";

@@ -1,41 +1,63 @@
-<% if (isLoggedIn) { %>
-<aside class="campus-sidebar" aria-label="Student navigation">
-    <a class="sidebar-brand" href="/dashboard" aria-label="CampusLoop dashboard">
-        <img src="/assets/images/campusloop-logo.png" alt="CampusLoop">
-        <span>Campus Marketplace</span>
-    </a>
-    <div class="sidebar-section-label">WORKSPACE</div>
-    <nav class="sidebar-nav">
-        <a class="<%= activePage === 'dashboard' ? 'active' : '' %>" href="/dashboard"><span class="sidebar-icon">⌂</span><span>Dashboard</span></a>
-        <a class="<%= activePage === 'marketplace' ? 'active' : '' %>" href="/marketplace"><span class="sidebar-icon">▣</span><span>Marketplace</span></a>
-        <a class="<%= activePage === 'my-listings' ? 'active' : '' %>" href="/my-listings"><span class="sidebar-icon">▤</span><span>My Listings</span></a>
-        <a class="<%= activePage === 'requests' ? 'active' : '' %>" href="/requests"><span class="sidebar-icon">☷</span><span>Requests</span></a>
-        <a class="<%= activePage === 'offers' ? 'active' : '' %>" href="/offers/incoming"><span class="sidebar-icon">◇</span><span>Offers</span></a>
-        <a class="<%= activePage === 'transactions' ? 'active' : '' %>" href="/transactions"><span class="sidebar-icon">⇄</span><span>Transactions</span></a>
-        <a class="<%= activePage === 'messages' ? 'active' : '' %>" href="/messages"><span class="sidebar-icon">▱</span><span>Messages</span></a>
-    </nav>
-    <div class="sidebar-bottom">
-        <a class="sidebar-create-link" href="/add-listing"><span>＋</span> Create listing</a>
-        <form action="/auth/logout" method="POST"><button class="sidebar-logout" type="submit"><span>↪</span> Log out</button></form>
+
+<header class="site-header">
+    <div class="container nav-wrap">
+
+        <a class="brand" href="/" aria-label="CampusLoop home">
+            <img src="/assets/icons/campusloop-logo.svg" alt="CampusLoop logo">
+        </a>
+
+        <nav class="main-nav" aria-label="Main navigation">
+            <a class="<%= activePage === 'home' ? 'active' : '' %>" href="/">Home</a>
+
+            <a class="<%= activePage === 'marketplace' ? 'active' : '' %>" href="/marketplace">Marketplace</a>
+
+            <% if (isLoggedIn) { %>
+                <a class="<%= activePage === 'dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
+                <a class="<%= activePage === 'requests' ? 'active' : '' %>" href="/requests">Requests</a>
+                <a class="<%= activePage === 'offers' ? 'active' : '' %>" href="/offers/incoming">Offers</a>
+                <a class="<%= activePage === 'transactions' ? 'active' : '' %>" href="/transactions">Transactions</a>
+                <a class="<%= activePage === 'messages' ? 'active' : '' %>" href="/messages">Messages</a>
+            <% } %>
+        </nav>
+
+        <div class="nav-actions">
+
+            <% if (!isLoggedIn) { %>
+
+                <% if (showLogin !== false) { %>
+                    <a class="btn btn-quiet" href="/login">Log in</a>
+                <% } %>
+
+                <% if (showSignup) { %>
+                    <a class="btn btn-primary" href="/signup">Join CampusLoop</a>
+                <% } %>
+
+            <% } else { %>
+
+                <form action="/auth/logout" method="POST">
+                    <button class="btn btn-quiet" type="submit">Log out</button>
+                </form>
+
+            <% } %>
+
+            <% if (isLoggedIn && showCreateListing) { %>
+                <a class="btn btn-primary" href="/add-listing">+ List an item</a>
+            <% } %>
+
+        </div>
+
     </div>
-</aside>
-<header class="app-topbar">
-    <div class="topbar-context">Your campus. Your community.</div>
-    <a class="topbar-create" href="/add-listing">＋ Create listing</a>
 </header>
-<% } else { %>
-<aside class="public-sidebar" aria-label="Main navigation">
-    <a class="public-sidebar-brand" href="/" aria-label="CampusLoop home">
-        <img src="/assets/images/campusloop-logo.png" alt="CampusLoop">
-        <span>Campus Marketplace</span>
-    </a>
-    <nav class="public-sidebar-nav">
-        <a class="<%= activePage === 'home' ? 'active' : '' %>" href="/"><span>⌂</span> Home</a>
-        <a class="<%= activePage === 'marketplace' ? 'active' : '' %>" href="/marketplace"><span>▣</span> Marketplace</a>
-    </nav>
-    <div class="public-sidebar-actions">
-        <% if (showLogin !== false) { %><a class="public-login" href="/login">Log in</a><% } %>
-        <% if (showSignup) { %><a class="public-join" href="/signup">Join CampusLoop</a><% } %>
-    </div>
-</aside>
-<% } %>
+
+<script>
+  // Do not let wheel events over a non-scrollable navbar move the page.
+  (() => {
+    const header = document.querySelector('.site-header');
+    if (!header || header.dataset.wheelGuard === 'true') return;
+    header.dataset.wheelGuard = 'true';
+    header.addEventListener('wheel', (event) => {
+      const canScrollVertically = header.scrollHeight > header.clientHeight + 1;
+      if (!canScrollVertically) event.preventDefault();
+    }, { passive: false });
+  })();
+</script>

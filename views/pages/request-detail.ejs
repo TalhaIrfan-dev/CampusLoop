@@ -15,27 +15,54 @@
             <p><strong>Budget:</strong> <%= request.request_budget === null ? 'Flexible / not specified' : 'PKR ' + Number(request.request_budget).toLocaleString('en-PK') %></p>
         </section>
         <% if (isOwner) { %>
-            <section class="content-panel" style="margin-top:24px"><div class="panel-heading"><h2>Incoming responses</h2></div>
-            <% if (responses.length) { %>
-                <% responses.forEach(response => { %><div class="activity-row"><div class="activity-text">
-                    <strong><%= response.responder_name %> · <%= response.fulfillment_type %></strong>
-                    <small><%= response.response_type === 'existing_listing' ? response.offered_listing_title : response.proposed_item_title %></small>
-                    <small>Status: <%= response.status %> · <%= response.message || 'No message' %></small>
-                    <% if (response.proposed_item_image_path) { %><a href="<%= response.proposed_item_image_path %>" target="_blank" rel="noopener"><img class="wanted-item-image" src="<%= response.proposed_item_image_path %>" alt="Proposed item image"></a><% } %>
-                    <% if (response.status === 'pending') { %>
-                        <div class="my-listing-actions">
-                            <form method="POST" action="/request-responses/<%= response.response_id %>/accept" class="listing-form">
-                            <div class="form-group"><label for="contact-method-<%= response.response_id %>">Contact method to share</label>
-                                <select id="contact-method-<%= response.response_id %>" name="contactMethod" required><option value="phone">Phone</option><option value="email">Email</option></select></div>
-                            <div class="form-group"><label for="contact-value-<%= response.response_id %>">Contact information</label>
-                                <input id="contact-value-<%= response.response_id %>" name="contactValue" maxlength="255" required placeholder="Phone number or email"></div>
-                            <button class="btn btn-primary" type="submit">Accept response</button>
-                        </form>
-                            <form method="POST" action="/request-responses/<%= response.response_id %>/reject"><button class="btn btn-outline" type="submit">Reject</button></form>
-                        </div>
-                    <% } %>
-                </div></div><% }) %>
-            <% } else { %><p>No responses yet.</p><% } %></section>
+            <section class="content-panel incoming-responses-panel">
+                <div class="panel-heading incoming-responses-heading">
+                    <div><h2>Incoming responses</h2><p>Review offers from students interested in your request.</p></div>
+                    <span class="responses-count"><%= responses.length %> <%= responses.length === 1 ? 'response' : 'responses' %></span>
+                </div>
+                <% if (responses.length) { %>
+                    <div class="incoming-responses-list">
+                        <% responses.forEach(response => { %>
+                            <article class="incoming-response-card">
+                                <div class="incoming-response-top">
+                                    <div class="incoming-responder">
+                                        <span class="incoming-responder-avatar"><%= (response.responder_name || 'S').trim().charAt(0).toUpperCase() %></span>
+                                        <div><strong><%= response.responder_name %></strong><small>Student response</small></div>
+                                    </div>
+                                    <span class="response-status response-status-<%= response.status %>"><%= response.status %></span>
+                                </div>
+                                <div class="incoming-response-details">
+                                    <div><span>Offer type</span><strong><%= response.fulfillment_type %></strong></div>
+                                    <div><span>Item offered</span><strong><%= response.response_type === 'existing_listing' ? response.offered_listing_title : response.proposed_item_title %></strong></div>
+                                    <div><span>Response method</span><strong><%= response.response_type === 'existing_listing' ? 'Existing listing' : 'Proposed item' %></strong></div>
+                                </div>
+                                <div class="incoming-response-message"><span>Message</span><p><%= response.message || 'No message provided.' %></p></div>
+                                <% if (response.proposed_item_image_path) { %>
+                                    <a class="incoming-response-image-link" href="<%= response.proposed_item_image_path %>" target="_blank" rel="noopener">
+                                        <img class="wanted-item-image" src="<%= response.proposed_item_image_path %>" alt="Proposed item image">
+                                    </a>
+                                <% } %>
+                                <% if (response.status === 'pending') { %>
+                                    <div class="incoming-response-actions">
+                                        <form method="POST" action="/request-responses/<%= response.response_id %>/accept" class="incoming-response-accept-form">
+                                            <div class="form-group"><label for="contact-method-<%= response.response_id %>">Contact method to share</label>
+                                                <select id="contact-method-<%= response.response_id %>" name="contactMethod" required><option value="phone">Phone</option><option value="email">Email</option></select></div>
+                                            <div class="form-group"><label for="contact-value-<%= response.response_id %>">Contact information</label>
+                                                <input id="contact-value-<%= response.response_id %>" name="contactValue" maxlength="255" required placeholder="Phone number or email"></div>
+                                            <button class="btn btn-primary" type="submit">Accept response</button>
+                                        </form>
+                                        <form method="POST" action="/request-responses/<%= response.response_id %>/reject" class="incoming-response-reject-form">
+                                            <button class="btn btn-outline" type="submit">Reject</button>
+                                        </form>
+                                    </div>
+                                <% } %>
+                            </article>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="incoming-responses-empty"><span aria-hidden="true">✉</span><strong>No responses yet</strong><p>When students respond to your request, their offers will appear here.</p></div>
+                <% } %>
+            </section>
         <% } else if (request.status === 'active') { %>
             <section class="content-panel" style="margin-top:24px"><h2>Respond to this request</h2>
                 <form class="listing-form" method="POST" enctype="multipart/form-data" action="/requests/<%= request.listing_id %>/respond">
