@@ -65,6 +65,46 @@
             </div>
         </section>
 
+        <!-- Change Password -->
+        <section class="content-panel dashboard-password-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Change password</h2>
+                    <p class="small-muted">Update your account password securely.</p>
+                </div>
+            </div>
+
+            <% if (passwordMessages.changed) { %>
+                <div class="profile-alert profile-alert-success" role="status"><%= passwordMessages.changed %></div>
+            <% } %>
+            <% const passwordError = passwordMessages.current || passwordMessages.invalid || passwordMessages.mismatch || passwordMessages.same || passwordMessages.failed; %>
+            <% if (passwordError) { %>
+                <div class="profile-alert profile-alert-error" role="alert"><%= passwordError %></div>
+            <% } %>
+
+            <form action="/profile/change-password" method="POST" class="dashboard-password-form">
+                <div class="form-group">
+                    <label for="currentPassword">Current password</label>
+                    <input id="currentPassword" name="currentPassword" type="password"
+                           autocomplete="current-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">New password</label>
+                    <input id="newPassword" name="newPassword" type="password"
+                           minlength="8" autocomplete="new-password" required>
+                    <small>Use at least 8 characters. Maximum 72 UTF-8 bytes.</small>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm new password</label>
+                    <input id="confirmPassword" name="confirmPassword" type="password"
+                           minlength="8" autocomplete="new-password" required>
+                </div>
+                <div class="dashboard-password-actions">
+                    <button class="btn btn-primary" type="submit">Update password</button>
+                </div>
+            </form>
+        </section>
+
         <!-- Dashboard Statistics -->
         <div class="dashboard-stats">
 
