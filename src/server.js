@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const express = require("express");
+const bcrypt = require("bcrypt");
 const http = require("http");
 const { Server } = require("socket.io");
 const session = require("express-session");
@@ -354,10 +355,66 @@ app.get("/dashboard", requireAuth, async (req, res) => {
             completed: completedRow.total,
             reused: reusedRow.total
         };
-        res.render("pages/dashboard", { student: students[0], listings, stats, recentTransactions });
+        const passwordMessages = {
+            changed: req.query.password === "changed" ? "Your password has been changed successfully." : "",
+            current: req.query.password === "current" ? "Your current password is incorrect." : "",
+            invalid: req.query.password === "invalid" ? "Use a new password between 8 and 72 UTF-8 bytes." : "",
+            mismatch: req.query.password === "mismatch" ? "The new password and confirmation do not match." : "",
+            same: req.query.password === "same" ? "Your new password must be different from your current password." : "",
+            failed: req.query.password === "failed" ? "Unable to change your password. Please try again." : ""
+        };
+        res.render("pages/dashboard", { student: students[0], listings, stats, recentTransactions, passwordMessages });
     } catch (error) {
         console.error("Dashboard error:", error);
         res.status(500).send("Unable to load your dashboard.");
+    }
+});
+
+// Change password: verify the current password before replacing its bcrypt hash.
+app.post("/profile/change-password", requireAuth, async (req, res) => {
+    const currentPassword = String(req.body.currentPassword || "");
+    const newPassword = String(req.body.newPassword || "");
+    const confirmPassword = String(req.body.confirmPassword || "");
+
+    if (!currentPassword || !newPassword ||
+        Buffer.byteLength(newPassword, "utf8") < 8 ||
+        Buffer.byteLength(newPassword, "utf8") > 72) {
+        return res.redirect("/dashboard?password=invalid");
+    }
+    if (newPassword !== confirmPassword) {
+        return res.redirect("/dashboard?password=mismatch");
+    }
+
+    try {
+        const [users] = await db.execute(
+            "SELECT password_hash FROM users WHERE user_id = ?",
+            [req.session.user.userId]
+        );
+        if (!users.length) {
+            return req.session.destroy(() => res.redirect("/login"));
+        }
+
+        const currentMatches = await bcrypt.compare(currentPassword, users[0].password_hash);
+        if (!currentMatches) {
+            return res.redirect("/dashboard?password=current");
+        }
+        if (await bcrypt.compare(newPassword, users[0].password_hash)) {
+            return res.redirect("/dashboard?password=same");
+        }
+
+        const newPasswordHash = await bcrypt.hash(newPassword, 12);
+        const [update] = await db.execute(
+            "UPDATE users SET password_hash = ? WHERE user_id = ?",
+            [newPasswordHash, req.session.user.userId]
+        );
+        if (update.affectedRows !== 1) {
+            return res.redirect("/dashboard?password=failed");
+        }
+
+        return res.redirect("/dashboard?password=changed");
+    } catch (error) {
+        console.error("Change password error:", error);
+        return res.redirect("/dashboard?password=failed");
     }
 });
 
