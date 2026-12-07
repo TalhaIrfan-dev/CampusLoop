@@ -199,3 +199,38 @@
   .profile-form-actions { flex-direction: column-reverse; }
   .profile-form-actions .btn { width: 100%; text-align: center; }
 }
+
+
+/* Dashboard password update */
+.dashboard-password-panel { margin-top: 20px; }
+.dashboard-password-panel > .panel-heading h2 { margin: 0; color: var(--green-950); }
+.dashboard-password-panel > .panel-heading p { margin: 4px 0 0; }
+.dashboard-password-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+.dashboard-password-form .form-group { display: flex; flex-direction: column; gap: 7px; }
+.dashboard-password-form label { color: var(--green-950); font-size: 13px; font-weight: 700; }
+.dashboard-password-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #dce5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.dashboard-password-form input:focus {
+  outline: 2px solid rgba(50, 147, 94, .2);
+  border-color: var(--green-600);
+}
+.dashboard-password-form small { color: var(--muted); font-size: 11px; }
+.dashboard-password-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.dashboard-password-panel .profile-alert { margin: 12px 0 0; }
+@media (max-width: 760px) {
+  .dashboard-password-form { grid-template-columns: 1fr; }
+  .dashboard-password-actions { grid-column: auto; }
+  .dashboard-password-actions .btn { width: 100%; }
+}
