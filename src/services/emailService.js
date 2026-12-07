@@ -121,6 +121,7 @@ async function sendChatNotificationToOtherParticipant({ conversationId, senderId
 }
 
 module.exports = {
+    sendRegistrationWelcome,
     sendOfferNotification,
     sendRequestResponseNotification,
     sendChatNotification,
