@@ -390,7 +390,7 @@ app.post("/profile/edit", requireAuth, async (req, res) => {
     const email = String(req.body.email || "").trim().toLowerCase();
     const studentId = String(req.body.studentId || "").trim();
     const department = String(req.body.department || "").trim();
-    const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!fullName || fullName.length > 100 ||
         !emailPattern.test(email) || email.length > 255 ||
