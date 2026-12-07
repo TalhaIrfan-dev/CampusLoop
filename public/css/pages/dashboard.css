@@ -148,3 +148,54 @@
   }
 
 
+
+
+/* Student profile editing */
+.profile-page { padding-bottom: 48px; }
+.profile-form-panel { max-width: 850px; margin: 0 auto; }
+.profile-form-panel > .panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.profile-form-panel .panel-heading h2 { margin: 0; color: var(--green-950); }
+.profile-form-panel .panel-heading p { margin: 4px 0 0; }
+.profile-edit-form { margin-top: 22px; }
+.profile-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.profile-edit-form .form-group { display: flex; flex-direction: column; gap: 7px; }
+.profile-edit-form label { color: var(--green-950); font-size: 13px; font-weight: 700; }
+.profile-edit-form input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #dce5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.profile-edit-form input:focus {
+  outline: 2px solid rgba(50, 147, 94, .2);
+  border-color: var(--green-600);
+}
+.profile-form-note { margin-top: 20px; color: var(--muted); font-size: 12px; }
+.profile-form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.profile-alert {
+  max-width: 850px;
+  margin: 0 auto 16px;
+  padding: 12px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.profile-alert-success { color: #17613b; background: #eaf6ed; border: 1px solid #cce8d2; }
+.profile-alert-error { color: #8c2e2e; background: #fff0ef; border: 1px solid #f1cfcc; }
+@media (max-width: 640px) {
+  .profile-form-grid { grid-template-columns: 1fr; }
+  .profile-form-actions { flex-direction: column-reverse; }
+  .profile-form-actions .btn { width: 100%; text-align: center; }
+}
