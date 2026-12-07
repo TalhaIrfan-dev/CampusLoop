@@ -361,6 +361,83 @@ app.get("/dashboard", requireAuth, async (req, res) => {
     }
 });
 
+// Student profile: view and update only the authenticated student's own account.
+app.get("/profile", requireAuth, async (req, res) => {
+    try {
+        const [rows] = await db.execute(
+            "SELECT user_id, full_name, email, student_id, department, created_at FROM users WHERE user_id = ?",
+            [req.session.user.userId]
+        );
+        if (rows.length === 0) {
+            return req.session.destroy(() => res.redirect("/login"));
+        }
+
+        const messages = {
+            updated: req.query.updated === "1" ? "Your profile has been updated successfully." : "",
+            invalid: req.query.error === "invalid" ? "Please complete all fields with valid information." : "",
+            duplicateEmail: req.query.error === "email" ? "That email address is already in use." : "",
+            duplicateStudentId: req.query.error === "student-id" ? "That student ID is already in use." : ""
+        };
+        res.render("pages/profile", { student: rows[0], messages });
+    } catch (error) {
+        console.error("Profile page error:", error);
+        res.status(500).send("Unable to load your profile.");
+    }
+});
+
+app.post("/profile/edit", requireAuth, async (req, res) => {
+    const fullName = String(req.body.fullName || "").trim();
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const studentId = String(req.body.studentId || "").trim();
+    const department = String(req.body.department || "").trim();
+    const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+
+    if (!fullName || fullName.length > 100 ||
+        !emailPattern.test(email) || email.length > 255 ||
+        !studentId || studentId.length > 50 ||
+        !department || department.length > 100) {
+        return res.redirect("/profile?error=invalid");
+    }
+
+    try {
+        const [duplicates] = await db.execute(
+            "SELECT email, student_id FROM users WHERE (email = ? OR student_id = ?) AND user_id <> ?",
+            [email, studentId, req.session.user.userId]
+        );
+        if (duplicates.some(user => user.email === email)) {
+            return res.redirect("/profile?error=email");
+        }
+        if (duplicates.some(user => user.student_id === studentId)) {
+            return res.redirect("/profile?error=student-id");
+        }
+
+        const [result] = await db.execute(
+            "UPDATE users SET full_name = ?, email = ?, student_id = ?, department = ? WHERE user_id = ?",
+            [fullName, email, studentId, department, req.session.user.userId]
+        );
+        if (result.affectedRows !== 1) {
+            return res.status(404).send("Student account not found.");
+        }
+
+        // Keep the authenticated session consistent with the updated database record.
+        req.session.user.fullName = fullName;
+        req.session.user.email = email;
+        req.session.save(error => {
+            if (error) {
+                console.error("Profile session update error:", error);
+                return res.status(500).send("Profile saved, but the session could not be refreshed. Please log in again.");
+            }
+            return res.redirect("/profile?updated=1");
+        });
+    } catch (error) {
+        console.error("Profile update error:", error);
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.redirect("/profile?error=email");
+        }
+        res.status(500).send("Unable to update your profile.");
+    }
+});
+
 // Add listing
 app.get("/add-listing", requireAuth, (req, res) => res.render("pages/add-listing"));
 
