@@ -1,14 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | CampusLoop</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-
 <body>
 
     <%- include('../partials/navbar', {
@@ -105,18 +102,15 @@
             </form>
         </section>
 
-        <!-- Dashboard Statistics -->
-        <div class="dashboard-stats">
-
-            <article class="dashboard-stat">
+        <section class="dashboard-stat-grid" aria-label="Your activity overview">
+            <article class="dashboard-stat dashboard-stat-green">
                 <span class="stat-icon">▣</span>
                 <small>Active listings</small>
                 <strong><%= stats.activeListings %></strong>
                 <span class="stat-caption">Your active items</span>
             </article>
-
-            <article class="dashboard-stat">
-                <span class="stat-icon">↔</span>
+            <article class="dashboard-stat dashboard-stat-amber">
+                <span class="stat-icon">◇</span>
                 <small>Active offers</small>
                 <strong><%= stats.activeOffers %></strong>
                 <span class="stat-caption">Offers to review</span>
@@ -128,90 +122,53 @@
                 <strong><%= stats.completed %></strong>
                 <span class="stat-caption">Successful transactions</span>
             </article>
-
-            <article class="dashboard-stat">
+            <article class="dashboard-stat dashboard-stat-ivory">
                 <span class="stat-icon">♻</span>
                 <small>Items reused</small>
                 <strong><%= stats.reused %></strong>
                 <span class="stat-caption">Items given a new home</span>
             </article>
+        </section>
 
-        </div>
-
-        <!-- Dashboard Content -->
-        <div class="dashboard-columns">
-         
-            <!-- Recent Listings -->
-            <section class="content-panel">
-
+        <div class="dashboard-content-grid">
+            <section class="content-panel dashboard-listings-panel">
                 <div class="panel-heading">
                     <h2>My listings</h2>
                     <a class="text-link" href="/my-listings">Manage all →</a>
                 </div>
 
                 <% if (listings.length > 0) { %>
-
-                    <% listings.forEach(listing => { %>
-
-                        <div class="activity-row">
-
-                            <% if (listing.image_path) { %>
-
-                                <img
-                                    src="<%= listing.image_path %>"
-                                    alt="<%= listing.title %>"
-                                    style="width: 65px; height: 65px; object-fit: cover; border-radius: 8px;"
-                                >
-
-                            <% } else { %>
-
-                                <div
-                                    style="width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; background: #E8F3ED; border-radius: 8px; flex-shrink: 0;"
-                                >
-                                    <span style="font-size: 24px;">📦</span>
-                                </div>
-
-                            <% } %>
-
-                            <div class="activity-text">
-
-                                <strong><%= listing.title %></strong>
-
-                                <small>
-                                    <%= listing.category %> ·
-                                    <%= listing.listing_type.charAt(0).toUpperCase() + listing.listing_type.slice(1) %>
-                                </small>
-
-                                <small>
+                    <div class="dashboard-listing-list">
+                        <% listings.forEach(listing => { %>
+                            <div class="dashboard-listing-row">
+                                <% if (listing.image_path) { %>
+                                    <img src="<%= listing.image_path %>" alt="<%= listing.title %>">
+                                <% } else { %>
+                                    <span class="dashboard-listing-placeholder">▣</span>
+                                <% } %>
+                                <span class="dashboard-listing-info">
+                                    <strong><%= listing.title %></strong>
+                                    <small><%= listing.category %> · <%= listing.listing_type.charAt(0).toUpperCase() + listing.listing_type.slice(1) %></small>
+                                    <small class="dashboard-listing-status">Status: <%= listing.status %></small>
+                                </span>
+                                <span class="dashboard-listing-price">
                                     <% if (listing.price !== null) { %>
                                         PKR <%= Number(listing.price).toLocaleString('en-PK') %>
-                                        ·
+                                    <% } else { %>
+                                        <%= listing.listing_type === 'donate' ? 'Free' : listing.listing_type === 'exchange' ? 'Exchange' : '—' %>
                                     <% } %>
-
-                                    Status: <%= listing.status %>
-                                </small>
-
+                                </span>
                             </div>
-
-                        </div>
-
-                    <% }) %>
-
-                <% } else { %>
-
-                    <div class="activity-row">
-                        <div class="activity-text">
-                            <strong>No listings yet</strong>
-                            <small>Your published items will appear here.</small>
-                        </div>
+                        <% }) %>
                     </div>
-
-                    <a class="btn btn-primary" href="/add-listing">
-                        Create your first listing
-                    </a>
-
+                <% } else { %>
+                    <div class="dashboard-empty-state">
+                        <span>▣</span>
+                        <strong>No listings yet</strong>
+                        <p>Your published items will appear here.</p>
+                        <a class="btn btn-primary" href="/add-listing">Create your first listing</a>
+                    </div>
                 <% } %>
-
             </section>
 
 
@@ -244,12 +201,36 @@
 
             </section>
 
+                <section class="content-panel dashboard-activity-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <span class="eyebrow">KEEP TRACK</span>
+                            <h2>Recent activity</h2>
+                        </div>
+                        <a class="text-link" href="/transactions">All →</a>
+                    </div>
+                    <% if (recentTransactions.length) { %>
+                        <% recentTransactions.forEach(transaction => { %>
+                            <a class="dashboard-activity-row" href="/transactions/<%= transaction.transaction_id %>">
+                                <span class="dashboard-activity-icon">⇄</span>
+                                <span>
+                                    <strong><%= transaction.item_title_snapshot %></strong>
+                                    <small><%= transaction.transaction_type %> · <%= transaction.status %></small>
+                                    <small><%= new Date(transaction.updated_at).toLocaleDateString('en-PK') %></small>
+                                </span>
+                            </a>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="dashboard-empty-activity">
+                            <strong>No transaction activity yet</strong>
+                            <p>Your accepted offers and completed transactions will appear here.</p>
+                        </div>
+                    <% } %>
+                </section>
+            </aside>
         </div>
-
     </main>
 
-    <!-- Footer -->
     <%- include('../partials/footer', { showTagline: false }) %>
-
 </body>
 </html>
