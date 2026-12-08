@@ -1,0 +1,252 @@
+/* Request cards: clearer hierarchy and more intentional spacing */
+.request-card { min-height: 100%; }
+.request-card-content { height: 100%; display: flex; flex-direction: column; align-items: flex-start; padding: 23px; }
+.request-card-content h2 { margin: 10px 0; font-size: 20px; }
+.request-card-content > p { margin: 7px 0; color: #667b90; font-size: 13px; line-height: 1.7; }
+.request-card-content .my-listing-meta { margin-top: auto; padding-top: 12px; }
+.request-card-content > strong { display: block; margin: 7px 0 4px; color: #1d4e89; font-size: 15px; }
+.request-card-content .seller-line { margin: 7px 0 12px; }
+.request-card-content > .btn { margin-top: auto; }
+
+/* Marketplace filter choices styled like the category chips */
+.filter-chip-group label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 39px;
+  margin: 7px 0;
+  padding: 8px 11px;
+  border: 1px solid #e1e9f1;
+  border-radius: 10px;
+  color: #52677c;
+  background: #f8fbfe;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color .18s, background .18s, color .18s;
+}
+.filter-chip-group label:has(input:checked) {
+  border-color: #a9c4dd;
+  color: #1d4e89;
+  background: #edf4fa;
+}
+.filter-chip-group label input { accent-color: #1d4e89; }
+.filter-chip-group h3 { margin-bottom: 10px; color: #304b67; font-size: 12px; }
+
+@media (max-width: 900px) {
+  .dashboard-profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .transaction-grid, .offers-grid { grid-template-columns: 1fr; }
+  .dashboard-profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-heading-actions { width: 100%; }
+  .dashboard-heading-actions .btn { flex: 1; }
+  .chat-compose-row { gap: 8px; }
+}
+@media (max-width: 480px) {
+  .dashboard-profile-grid { grid-template-columns: 1fr; }
+  .transaction-participants { grid-template-columns: 1fr; }
+  .chat-attach-button { width: 49px; min-width: 49px; }
+}
+
+
+/* Marketplace filters: category-style dropdowns in one aligned toolbar */
+.marketplace-form > .search-panel {
+  display: grid !important;
+  grid-template-columns: minmax(190px, 1.5fr) repeat(3, minmax(145px, .9fr)) 112px;
+  align-items: end;
+  gap: 12px;
+  padding: 18px !important;
+  border: 1px solid #e2eaf2 !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: 0 8px 24px rgba(16,42,67,.045) !important;
+}
+.marketplace-filter-select {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+.marketplace-filter-select > span:not(.sr-only) {
+  color: #536a80;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.marketplace-filter-select select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 34px 0 12px;
+  border: 1px solid #d8e2ed;
+  border-radius: 10px;
+  color: #304b67;
+  background-color: #fbfdff;
+  font-size: 13px;
+}
+.marketplace-filter-select select:focus {
+  outline: 0;
+  border-color: #47749f;
+  box-shadow: 0 0 0 3px rgba(71,116,159,.12);
+}
+.marketplace-search-button { min-height: 46px; width: 100%; white-space: nowrap; }
+.market-layout { display: block !important; }
+.market-layout > .listing-area { width: 100%; min-width: 0; }
+
+/* Requests: rebuild cards with clear title, details and action zones */
+.my-listings-grid:has(.request-card) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 20px;
+}
+.request-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 23px;
+  overflow: hidden;
+  border: 1px solid #e1e9f1;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(16,42,67,.05);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.request-card:hover {
+  transform: translateY(-3px);
+  border-color: #c6d7e8;
+  box-shadow: 0 15px 32px rgba(16,42,67,.09);
+}
+.request-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+.request-category {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  color: #1d4e89;
+  background: #edf4fa;
+  font-size: 11px;
+  font-weight: 750;
+}
+.request-kind {
+  color: #8494a5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.request-card h2 {
+  margin: 0 0 9px;
+  color: #173b5d;
+  font-size: 20px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.request-card h2 a { color: inherit; text-decoration: none; }
+.request-card h2 a:hover { color: #1d4e89; }
+.request-description {
+  display: -webkit-box;
+  min-height: 48px;
+  margin: 0 0 18px;
+  overflow: hidden;
+  color: #667b90;
+  font-size: 13px;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.request-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.request-detail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 66px;
+  padding: 12px;
+  border: 1px solid #e8eef4;
+  border-radius: 11px;
+  background: #f8fbfe;
+}
+.request-detail > span { color: #8292a3; font-size: 10px; font-weight: 650; }
+.request-detail > strong { color: #304b67; font-size: 13px; overflow-wrap: anywhere; }
+.request-budget > strong { color: #1d4e89; font-size: 14px; }
+.request-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid #edf1f5;
+}
+.request-owner { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.request-owner > span { color: #8292a3; font-size: 10px; }
+.request-owner > strong { color: #304b67; font-size: 12px; overflow-wrap: anywhere; }
+.request-owner > small { color: #8292a3; font-size: 10px; }
+.request-card-footer .btn { flex: 0 0 auto; min-height: 40px; padding: 0 15px; }
+
+/* Transactions: display all key information in one balanced horizontal row */
+.transaction-card { padding: 22px; }
+.transaction-card h2 { margin: 13px 0 17px; }
+.transaction-info-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.transaction-info-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 11px;
+  border: 1px solid #e8eef4;
+  border-radius: 10px;
+  background: #f7fafe;
+}
+.transaction-info-item > span { color: #8292a3; font-size: 10px; line-height: 1.3; }
+.transaction-info-item > strong { color: #304b67; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.transaction-card-bottom { justify-content: flex-end; }
+.transaction-card-bottom .btn { min-height: 40px; }
+
+@media (max-width: 1000px) {
+  .marketplace-form > .search-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .marketplace-form > .search-panel > .search-input { grid-column: 1 / -1; }
+  .marketplace-search-button { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .my-listings-grid:has(.request-card) { grid-template-columns: 1fr; }
+  .transaction-info-row { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@media (max-width: 480px) {
+  .marketplace-form > .search-panel { grid-template-columns: 1fr; }
+  .marketplace-form > .search-panel > .search-input,
+  .marketplace-search-button { grid-column: auto; }
+  .request-card { padding: 18px; }
+  .request-detail-grid { grid-template-columns: 1fr 1fr; }
+  .request-card-footer { align-items: flex-start; flex-direction: column; }
+  .request-card-footer .btn { width: 100%; justify-content: center; }
+  .transaction-info-row { grid-template-columns: 1fr; }
+}
+
+

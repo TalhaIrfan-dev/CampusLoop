@@ -6,17 +6,26 @@
     <title>Create account | CampusLoop</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="auth-body auth-page">
+
+<body class="auth-body">
+
     <%- include('../partials/navbar', { activePage: '', showLogin: true, showSignup: false, showCreateListing: false }) %>
-    <main class="auth-layout container auth-layout-redesign auth-layout-signup">
-        <section class="auth-intro auth-intro-redesign">
-            <span class="eyebrow">BECOME PART OF THE LOOP</span>
-            <h1>Make room for<br><span>another loop.</span></h1>
-            <p>Create your student profile and start finding, sharing, and passing on useful things within your campus community.</p>
-            <div class="auth-community-card">
-                <span class="auth-community-icon">♻</span>
-                <div><strong>Good finds. New owners.</strong><small>Give useful items another life on campus.</small></div>
-            </div>
+
+    <main class="auth-layout container">
+
+        <section class="auth-intro">
+            <span class="eyebrow">Join the community</span>
+
+            <h1>
+                Make room for<br>
+                <span>another loop.</span>
+            </h1>
+
+            <p>
+                Create your student profile and start finding, sharing, and passing on useful campus items.
+            </p>
+
+            <div class="auth-decoration">✦</div>
         </section>
         <section class="auth-card auth-card-redesign">
             <span class="eyebrow">GET STARTED</span>
@@ -49,7 +58,19 @@
                 </div>
                 <div class="form-group">
                     <label for="signup-password">Password</label>
-                    <input id="signup-password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8" required>
+                    <div class="password-input-wrapper">
+                        <input
+                            id="signup-password"
+                            name="password"
+                            type="password"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+                        <button class="password-toggle" type="button" data-password-toggle="signup-password"
+                            aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
                 </div>
                 <label class="check-label terms-check">
                     <input type="checkbox" name="terms" value="accepted" required>
@@ -60,6 +81,9 @@
             <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
         </section>
     </main>
+
     <%- include('../partials/footer', { showTagline: false }) %>
+
+    <script src="/js/auth-ui.js" defer></script>
 </body>
 </html>

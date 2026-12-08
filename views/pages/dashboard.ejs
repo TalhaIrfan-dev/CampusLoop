@@ -7,30 +7,99 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <%- include('../partials/navbar', { activePage: 'dashboard', showLogin: false, showSignup: false, showCreateListing: true }) %>
 
-    <main class="container page-main campus-dashboard">
-        <section class="dashboard-welcome">
-            <div class="dashboard-welcome-copy">
-                <span class="eyebrow">YOUR CAMPUSLOOP SPACE</span>
-                <h1>Welcome back, <span><%= student.full_name.split(' ')[0] %>.</span></h1>
-                <p>Buy, sell, exchange, donate, and find what you need from your campus community.</p>
-                <div class="dashboard-welcome-actions">
-                    <a class="btn btn-primary" href="/add-listing">＋ Create listing</a>
-                    <a class="btn btn-outline" href="/requests">Browse requests</a>
+    <%- include('../partials/navbar', {
+        activePage: 'dashboard',
+        showLogin: false,
+        showSignup: false,
+        showCreateListing: true
+    }) %>
+
+    <main class="container page-main">
+
+        <!-- Dashboard Heading -->
+        <div class="page-heading">
+            <div>
+                <span class="eyebrow">Your CampusLoop space</span>
+
+                <h1>Student <span>dashboard.</span></h1>
+
+                <p>Manage your profile and keep track of your campus marketplace activity.</p>
+            </div>
+
+            <div class="dashboard-heading-actions"><a class="btn btn-outline" href="/my-listings">My listings</a><a class="btn btn-outline" href="/requests/mine">My requests</a><a class="btn btn-primary" href="/add-listing">+ Create listing</a></div>
+        </div>
+
+        <!-- Welcome Panel -->
+        <div class="welcome-panel">
+
+            <div class="avatar avatar-large">
+                <%= student.full_name.charAt(0).toUpperCase() %>
+            </div>
+
+            <div>
+                <span class="small-muted">Welcome back,</span>
+
+                <h2><%= student.full_name %></h2>
+
+                <p>
+                    <%= student.department %> · Student ID: <%= student.student_id %>
+                </p>
+            </div>
+
+
+        </div>
+
+        <!-- Student Profile Information -->
+        <section class="content-panel dashboard-profile-panel">
+            <div class="panel-heading"><h2>Your profile information</h2><a class="btn btn-outline" href="/profile">Edit profile</a></div>
+            <div class="dashboard-profile-grid">
+                <div class="profile-info-item"><span>Full name</span><strong><%= student.full_name %></strong></div>
+                <div class="profile-info-item"><span>University email</span><strong><%= student.email %></strong></div>
+                <div class="profile-info-item"><span>Student ID</span><strong><%= student.student_id %></strong></div>
+                <div class="profile-info-item"><span>Department</span><strong><%= student.department %></strong></div>
+                <div class="profile-info-item"><span>Joined CampusLoop</span><strong><%= new Date(student.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) %></strong></div>
+            </div>
+        </section>
+
+        <!-- Change Password -->
+        <section class="content-panel dashboard-password-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Change password</h2>
+                    <p class="small-muted">Update your account password securely.</p>
                 </div>
             </div>
-            <div class="dashboard-welcome-art" aria-hidden="true">
-                <div class="welcome-orbit welcome-orbit-one"></div>
-                <div class="welcome-orbit welcome-orbit-two"></div>
-                <div class="welcome-illustration">
-                    <span class="welcome-cap">⌂</span>
-                    <strong>Campus<br>community</strong>
-                    <small>Share more. Waste less.</small>
+
+            <% if (passwordMessages.changed) { %>
+                <div class="profile-alert profile-alert-success" role="status"><%= passwordMessages.changed %></div>
+            <% } %>
+            <% const passwordError = passwordMessages.current || passwordMessages.invalid || passwordMessages.mismatch || passwordMessages.same || passwordMessages.failed; %>
+            <% if (passwordError) { %>
+                <div class="profile-alert profile-alert-error" role="alert"><%= passwordError %></div>
+            <% } %>
+
+            <form action="/profile/change-password" method="POST" class="dashboard-password-form">
+                <div class="form-group">
+                    <label for="currentPassword">Current password</label>
+                    <input id="currentPassword" name="currentPassword" type="password"
+                           autocomplete="current-password" required>
                 </div>
-                <span class="welcome-spark spark-one">✦</span>
-                <span class="welcome-spark spark-two">✧</span>
-            </div>
+                <div class="form-group">
+                    <label for="newPassword">New password</label>
+                    <input id="newPassword" name="newPassword" type="password"
+                           minlength="8" autocomplete="new-password" required>
+                    <small>Use at least 8 characters. Maximum 72 UTF-8 bytes.</small>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm new password</label>
+                    <input id="confirmPassword" name="confirmPassword" type="password"
+                           minlength="8" autocomplete="new-password" required>
+                </div>
+                <div class="dashboard-password-actions">
+                    <button class="btn btn-primary" type="submit">Update password</button>
+                </div>
+            </form>
         </section>
 
         <section class="dashboard-stat-grid" aria-label="Your activity overview">
@@ -38,7 +107,7 @@
                 <span class="stat-icon">▣</span>
                 <small>Active listings</small>
                 <strong><%= stats.activeListings %></strong>
-                <span class="stat-caption">Items you've posted</span>
+                <span class="stat-caption">Your active items</span>
             </article>
             <article class="dashboard-stat dashboard-stat-amber">
                 <span class="stat-icon">◇</span>
@@ -46,28 +115,26 @@
                 <strong><%= stats.activeOffers %></strong>
                 <span class="stat-caption">Offers to review</span>
             </article>
-            <article class="dashboard-stat dashboard-stat-sage">
-                <span class="stat-icon">⇄</span>
-                <small>Completed transactions</small>
+
+            <article class="dashboard-stat">
+                <span class="stat-icon">✓</span>
+                <small>Completed</small>
                 <strong><%= stats.completed %></strong>
-                <span class="stat-caption">Successful handovers</span>
+                <span class="stat-caption">Successful transactions</span>
             </article>
             <article class="dashboard-stat dashboard-stat-ivory">
                 <span class="stat-icon">♻</span>
                 <small>Items reused</small>
                 <strong><%= stats.reused %></strong>
-                <span class="stat-caption">Given a new home</span>
+                <span class="stat-caption">Items given a new home</span>
             </article>
         </section>
 
         <div class="dashboard-content-grid">
             <section class="content-panel dashboard-listings-panel">
                 <div class="panel-heading">
-                    <div>
-                        <span class="eyebrow">YOUR ITEMS</span>
-                        <h2>Recent listings</h2>
-                    </div>
-                    <a class="text-link" href="/my-listings">View all →</a>
+                    <h2>My listings</h2>
+                    <a class="text-link" href="/my-listings">Manage all →</a>
                 </div>
 
                 <% if (listings.length > 0) { %>
@@ -104,22 +171,35 @@
                 <% } %>
             </section>
 
-            <aside class="dashboard-side-column">
-                <section class="content-panel dashboard-profile-panel">
-                    <div class="panel-heading">
-                        <div>
-                            <span class="eyebrow">YOUR ACCOUNT</span>
-                            <h2>Student profile</h2>
+
+            <!-- Transaction Activity -->
+            <section class="content-panel">
+
+                <div class="panel-heading">
+                    <h2>Transaction activity</h2>
+                    <span class="small-muted">Recent</span>
+                </div>
+
+                <% if (recentTransactions.length) { %>
+                    <% recentTransactions.forEach(transaction => { %>
+                        <div class="timeline-item">
+                            <span class="timeline-dot"></span>
+                            <div>
+                                <strong><a href="/transactions/<%= transaction.transaction_id %>"><%= transaction.item_title_snapshot %></a></strong>
+                                <p><%= transaction.transaction_type %> · <%= transaction.status %></p>
+                                <small><%= new Date(transaction.updated_at).toLocaleDateString('en-PK') %></small>
+                            </div>
                         </div>
-                        <span class="dashboard-avatar"><%= student.full_name.charAt(0).toUpperCase() %></span>
+                    <% }) %>
+                    <a class="text-link" href="/transactions">View all transactions →</a>
+                <% } else { %>
+                    <div class="timeline-item"><span class="timeline-dot"></span>
+                        <div><strong>No transaction activity</strong>
+                            <p>Your offers and completed transactions will appear here.</p></div>
                     </div>
-                    <div class="dashboard-profile-details">
-                        <div><small>Full name</small><strong><%= student.full_name %></strong></div>
-                        <div><small>University email</small><strong><%= student.email %></strong></div>
-                        <div><small>Student ID</small><strong><%= student.student_id %></strong></div>
-                        <div><small>Department</small><strong><%= student.department %></strong></div>
-                    </div>
-                </section>
+                <% } %>
+
+            </section>
 
                 <section class="content-panel dashboard-activity-panel">
                     <div class="panel-heading">

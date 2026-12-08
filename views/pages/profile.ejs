@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | CampusLoop</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/navbar', {
+        activePage: 'profile',
+        showLogin: false,
+        showSignup: false,
+        showCreateListing: true
+    }) %>
+
+    <main class="container page-main profile-page">
+        <div class="page-heading">
+            <div>
+                <span class="eyebrow">Your account</span>
+                <h1>Edit <span>profile.</span></h1>
+                <p>Keep your student information up to date on CampusLoop.</p>
+            </div>
+            <a class="btn btn-outline" href="/dashboard">Back to dashboard</a>
+        </div>
+
+        <% if (messages.updated) { %>
+            <div class="profile-alert profile-alert-success" role="status"><%= messages.updated %></div>
+        <% } %>
+        <% if (messages.invalid || messages.duplicateEmail || messages.duplicateStudentId) { %>
+            <div class="profile-alert profile-alert-error" role="alert">
+                <%= messages.invalid || messages.duplicateEmail || messages.duplicateStudentId %>
+            </div>
+        <% } %>
+
+        <section class="content-panel profile-form-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Student information</h2>
+                    <p class="small-muted">Update the details associated with your account.</p>
+                </div>
+            </div>
+
+            <form action="/profile/edit" method="POST" class="profile-edit-form">
+                <div class="profile-form-grid">
+                    <div class="form-group">
+                        <label for="fullName">Full name</label>
+                        <input id="fullName" name="fullName" type="text" maxlength="100"
+                               value="<%= student.full_name %>" autocomplete="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">University email</label>
+                        <input id="email" name="email" type="email" maxlength="255"
+                               value="<%= student.email %>" autocomplete="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentId">Student ID</label>
+                        <input id="studentId" name="studentId" type="text" maxlength="50"
+                               value="<%= student.student_id %>" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <input id="department" name="department" type="text" maxlength="100"
+                               value="<%= student.department %>" required>
+                    </div>
+                </div>
+
+                <div class="profile-form-note">
+                    Your email and student ID must be unique. Your password is not changed here.
+                </div>
+                <div class="profile-form-actions">
+                    <a class="btn btn-outline" href="/dashboard">Cancel</a>
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <%- include('../partials/footer', { showTagline: false }) %>
+</body>
+</html>

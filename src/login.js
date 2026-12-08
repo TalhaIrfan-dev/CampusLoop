@@ -25,9 +25,21 @@ router.post("/", async (req, res) => {
             [normalizedEmail]
         );
 
+        // Preserve the email for one login-page render; never preserve the password.
+        const redirectWithLoginError = () => {
+            req.session.loginEmail = normalizedEmail;
+            req.session.save((error) => {
+                if (error) {
+                    console.error("Login error session save:", error);
+                    return res.status(500).send("Unable to process login. Please try again.");
+                }
+                return res.redirect("/login?error=invalid");
+            });
+        };
+
         // Check whether account exists
         if (users.length === 0) {
-            return res.status(401).send("Invalid email or password.");
+            return redirectWithLoginError();
         }
 
         const user = users[0];
@@ -39,7 +51,7 @@ router.post("/", async (req, res) => {
         );
 
         if (!passwordMatches) {
-            return res.status(401).send("Invalid email or password.");
+            return redirectWithLoginError();
         }
 
         // Regenerate session to prevent session fixation

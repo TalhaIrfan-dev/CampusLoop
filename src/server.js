@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const express = require("express");
+const bcrypt = require("bcrypt");
 const http = require("http");
 const { Server } = require("socket.io");
 const session = require("express-session");
@@ -175,7 +176,17 @@ function validateListingInput(body) {
 
 // Public pages
 app.get("/", (req, res) => res.render("pages/home"));
-app.get("/login", (req, res) => res.render("pages/login"));
+app.get("/login", (req, res) => {
+    const loginEmail = req.session.loginEmail || "";
+
+    // Use the saved email only once; the password is never stored in the session.
+    delete req.session.loginEmail;
+
+    res.render("pages/login", {
+        loginError: req.query.error === "invalid",
+        loginEmail
+    });
+});
 app.get("/signup", (req, res) => res.render("pages/signup"));
 
 // Marketplace: search, filters and sorting are all handled with parameterized SQL.
@@ -344,10 +355,143 @@ app.get("/dashboard", requireAuth, async (req, res) => {
             completed: completedRow.total,
             reused: reusedRow.total
         };
-        res.render("pages/dashboard", { student: students[0], listings, stats, recentTransactions });
+        const passwordMessages = {
+            changed: req.query.password === "changed" ? "Your password has been changed successfully." : "",
+            current: req.query.password === "current" ? "Your current password is incorrect." : "",
+            invalid: req.query.password === "invalid" ? "Use a new password between 8 and 72 UTF-8 bytes." : "",
+            mismatch: req.query.password === "mismatch" ? "The new password and confirmation do not match." : "",
+            same: req.query.password === "same" ? "Your new password must be different from your current password." : "",
+            failed: req.query.password === "failed" ? "Unable to change your password. Please try again." : ""
+        };
+        res.render("pages/dashboard", { student: students[0], listings, stats, recentTransactions, passwordMessages });
     } catch (error) {
         console.error("Dashboard error:", error);
         res.status(500).send("Unable to load your dashboard.");
+    }
+});
+
+// Change password: verify the current password before replacing its bcrypt hash.
+app.post("/profile/change-password", requireAuth, async (req, res) => {
+    const currentPassword = String(req.body.currentPassword || "");
+    const newPassword = String(req.body.newPassword || "");
+    const confirmPassword = String(req.body.confirmPassword || "");
+
+    if (!currentPassword || !newPassword ||
+        Buffer.byteLength(newPassword, "utf8") < 8 ||
+        Buffer.byteLength(newPassword, "utf8") > 72) {
+        return res.redirect("/dashboard?password=invalid");
+    }
+    if (newPassword !== confirmPassword) {
+        return res.redirect("/dashboard?password=mismatch");
+    }
+
+    try {
+        const [users] = await db.execute(
+            "SELECT password_hash FROM users WHERE user_id = ?",
+            [req.session.user.userId]
+        );
+        if (!users.length) {
+            return req.session.destroy(() => res.redirect("/login"));
+        }
+
+        const currentMatches = await bcrypt.compare(currentPassword, users[0].password_hash);
+        if (!currentMatches) {
+            return res.redirect("/dashboard?password=current");
+        }
+        if (await bcrypt.compare(newPassword, users[0].password_hash)) {
+            return res.redirect("/dashboard?password=same");
+        }
+
+        const newPasswordHash = await bcrypt.hash(newPassword, 12);
+        const [update] = await db.execute(
+            "UPDATE users SET password_hash = ? WHERE user_id = ?",
+            [newPasswordHash, req.session.user.userId]
+        );
+        if (update.affectedRows !== 1) {
+            return res.redirect("/dashboard?password=failed");
+        }
+
+        return res.redirect("/dashboard?password=changed");
+    } catch (error) {
+        console.error("Change password error:", error);
+        return res.redirect("/dashboard?password=failed");
+    }
+});
+
+// Student profile: view and update only the authenticated student's own account.
+app.get("/profile", requireAuth, async (req, res) => {
+    try {
+        const [rows] = await db.execute(
+            "SELECT user_id, full_name, email, student_id, department, created_at FROM users WHERE user_id = ?",
+            [req.session.user.userId]
+        );
+        if (rows.length === 0) {
+            return req.session.destroy(() => res.redirect("/login"));
+        }
+
+        const messages = {
+            updated: req.query.updated === "1" ? "Your profile has been updated successfully." : "",
+            invalid: req.query.error === "invalid" ? "Please complete all fields with valid information." : "",
+            duplicateEmail: req.query.error === "email" ? "That email address is already in use." : "",
+            duplicateStudentId: req.query.error === "student-id" ? "That student ID is already in use." : ""
+        };
+        res.render("pages/profile", { student: rows[0], messages });
+    } catch (error) {
+        console.error("Profile page error:", error);
+        res.status(500).send("Unable to load your profile.");
+    }
+});
+
+app.post("/profile/edit", requireAuth, async (req, res) => {
+    const fullName = String(req.body.fullName || "").trim();
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const studentId = String(req.body.studentId || "").trim();
+    const department = String(req.body.department || "").trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!fullName || fullName.length > 100 ||
+        !emailPattern.test(email) || email.length > 255 ||
+        !studentId || studentId.length > 50 ||
+        !department || department.length > 100) {
+        return res.redirect("/profile?error=invalid");
+    }
+
+    try {
+        const [duplicates] = await db.execute(
+            "SELECT email, student_id FROM users WHERE (email = ? OR student_id = ?) AND user_id <> ?",
+            [email, studentId, req.session.user.userId]
+        );
+        if (duplicates.some(user => user.email === email)) {
+            return res.redirect("/profile?error=email");
+        }
+        if (duplicates.some(user => user.student_id === studentId)) {
+            return res.redirect("/profile?error=student-id");
+        }
+
+        const [result] = await db.execute(
+            "UPDATE users SET full_name = ?, email = ?, student_id = ?, department = ? WHERE user_id = ?",
+            [fullName, email, studentId, department, req.session.user.userId]
+        );
+        if (result.affectedRows !== 1) {
+            return res.status(404).send("Student account not found.");
+        }
+
+        // Keep the authenticated session consistent with the updated database record.
+        req.session.user.fullName = fullName;
+        req.session.user.email = email;
+        req.session.save(error => {
+            if (error) {
+                console.error("Profile session update error:", error);
+                return res.status(500).send("Profile saved, but the session could not be refreshed. Please log in again.");
+            }
+            return res.redirect("/profile?updated=1");
+        });
+    } catch (error) {
+        console.error("Profile update error:", error);
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.redirect("/profile?error=email");
+        }
+        res.status(500).send("Unable to update your profile.");
     }
 });
 

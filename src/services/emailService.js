@@ -46,6 +46,16 @@ async function sendEmail({ to, subject, text, html }) {
     }
 }
 
+async function sendRegistrationWelcome({ to, recipientName }) {
+    const recipient = escapeHtml(recipientName);
+    return sendEmail({
+        to,
+        subject: "Welcome to CampusLoop!",
+        text: `Hello ${recipientName},\n\nYour CampusLoop account has been created successfully. Welcome to your campus community marketplace! You can now sign in to explore listings, publish items, make offers, and connect with other students.\n\nThank you for joining CampusLoop.\n\nCampusLoop Team`,
+        html: `<p>Hello ${recipient},</p><p>Your CampusLoop account has been created successfully. Welcome to your campus community marketplace!</p><p>You can now sign in to explore listings, publish items, make offers, and connect with other students.</p><p>Thank you for joining CampusLoop.</p><p><strong>CampusLoop Team</strong></p>`
+    });
+}
+
 async function sendOfferNotification({ to, recipientName, senderName, listingTitle }) {
     const title = escapeHtml(listingTitle);
     const sender = escapeHtml(senderName);
@@ -111,6 +121,7 @@ async function sendChatNotificationToOtherParticipant({ conversationId, senderId
 }
 
 module.exports = {
+    sendRegistrationWelcome,
     sendOfferNotification,
     sendRequestResponseNotification,
     sendChatNotification,

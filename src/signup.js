@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 const bcrypt = require("bcrypt");
 const db = require("./config/db");
+const { sendRegistrationWelcome } = require("./services/emailService");
 
 // Handle student registration
 router.post("/", async (req, res) => {
@@ -75,7 +76,7 @@ router.post("/", async (req, res) => {
         // Hash password
         const passwordHash = await bcrypt.hash(password, 12);
 
-        // Insert new student
+        // Insert new student. The welcome email is sent only for this successful registration.
         await db.execute(
             `INSERT INTO users
             (full_name, email, student_id, department,
@@ -89,6 +90,12 @@ router.post("/", async (req, res) => {
                 passwordHash
             ]
         );
+
+        // Email delivery is non-blocking; SMTP failure must not undo registration.
+        void sendRegistrationWelcome({
+            to: normalizedEmail,
+            recipientName: fullName.trim()
+        });
 
         return res.redirect("/login?registered=success");
 

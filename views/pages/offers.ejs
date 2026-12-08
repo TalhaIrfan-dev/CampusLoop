@@ -10,8 +10,8 @@
         <a class="btn <%= view === 'incoming' ? 'btn-primary' : 'btn-outline' %>" href="/offers/incoming">Incoming</a>
         <a class="btn <%= view === 'sent' ? 'btn-primary' : 'btn-outline' %>" href="/offers/sent">Sent</a>
     </div>
-    <% if (offers.length) { %><section class="content-panel">
-        <% offers.forEach(offer => { %><div class="activity-row"><div class="activity-text">
+    <% if (offers.length) { %><section class="offers-grid">
+        <% offers.forEach(offer => { %><article class="offer-card"><div class="offer-card-content">
             <strong><%= offer.listing_title %> · <%= offer.listing_type %></strong>
             <small><%= view === 'incoming' ? 'From ' + offer.buyer_name : 'Seller: ' + offer.seller_name %></small>
             <% if (offer.proposed_amount !== null) { %><small>Proposed amount: PKR <%= Number(offer.proposed_amount).toLocaleString('en-PK') %></small><% } %>
@@ -32,6 +32,6 @@
                 </form>
                 <form method="POST" action="/offers/<%= offer.offer_id %>/reject" style="margin-top:8px"><button class="btn btn-outline" type="submit">Reject</button></form>
             <% } %>
-        </div></div><% }) %>
+        </div></article><% }) %>
     </section><% } else { %><div class="market-empty-state"><h2>No offers here yet</h2><p>Offers will appear here when students interact with your listings.</p><a class="btn btn-primary" href="/marketplace">Browse marketplace</a></div><% } %>
 </main><%- include('../partials/footer', { showTagline: false }) %></body></html>

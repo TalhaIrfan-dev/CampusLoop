@@ -34,82 +34,68 @@
         <% } %>
 
         <form class="marketplace-form" action="/marketplace" method="GET">
-            <div class="search-panel">
-                <label class="search-field">
-                    <span aria-hidden="true">⌕</span>
-                    <input type="search" name="search"
-                           value="<%= filters.search %>"
-                           placeholder="Search books, calculators, hostel items..."
-                           aria-label="Search listings">
-                </label>
+            <div class="marketplace-filter-card">
+                <div class="marketplace-search-row">
+                    <label class="marketplace-search-box">
+                        <input class="search-input" type="search" name="search"
+                               value="<%= filters.search %>"
+                               placeholder="Search books, calculators, hostel items..."
+                               aria-label="Search listings">
+                    </label>
+                    <button class="btn btn-primary marketplace-search-button" type="submit">
+                        Search <span aria-hidden="true">→</span>
+                    </button>
+                </div>
 
-                <label class="select-field">
-                    <span class="sr-only">Category</span>
-                    <select name="category">
-                        <option value="">All categories</option>
-                        <% ['Books', 'Electronics', 'Study supplies', 'Hostel & home', 'Other'].forEach(category => { %>
-                            <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>>
-                                <%= category %>
-                            </option>
-                        <% }) %>
-                    </select>
-                </label>
-                <button class="btn btn-primary" type="submit">Search</button>
+                <div class="marketplace-filter-divider"></div>
+
+                <div class="marketplace-filter-row">
+                    <label class="select-field marketplace-filter-select">
+                        <span class="sr-only">Category</span>
+                        <select name="category" aria-label="Filter by category">
+                            <option value="">All categories</option>
+                            <% ['Books', 'Electronics', 'Study supplies', 'Hostel & home', 'Other'].forEach(category => { %>
+                                <option value="<%= category %>" <%= filters.category === category ? 'selected' : '' %>><%= category %></option>
+                            <% }) %>
+                        </select>
+                    </label>
+                    <label class="select-field marketplace-filter-select">
+                        <span class="sr-only">Listing type</span>
+                        <select name="listingType" aria-label="Filter by listing type" id="marketplace-listing-type">
+                            <option value="">All types</option>
+                            <option value="sell" <%= filters.listingType === 'sell' ? 'selected' : '' %>>For sale</option>
+                            <option value="exchange" <%= filters.listingType === 'exchange' ? 'selected' : '' %>>Exchange</option>
+                            <option value="donate" <%= filters.listingType === 'donate' ? 'selected' : '' %>>Free / donation</option>
+                        </select>
+                    </label>
+                    <label class="select-field marketplace-filter-select">
+                        <span class="sr-only">Condition</span>
+                        <select name="condition" aria-label="Filter by condition">
+                            <option value="">Any condition</option>
+                            <% ['Like new', 'Good', 'Usable'].forEach(condition => { %>
+                                <option value="<%= condition %>" <%= filters.condition === condition ? 'selected' : '' %>><%= condition %></option>
+                            <% }) %>
+                        </select>
+                    </label>
+                    <div class="marketplace-type-tabs" role="group" aria-label="Quick listing type filter">
+                        <button type="button" class="marketplace-type-tab <%= !filters.listingType ? 'active' : '' %>" data-listing-type="">All</button>
+                        <button type="button" class="marketplace-type-tab <%= filters.listingType === 'sell' ? 'active' : '' %>" data-listing-type="sell">For sale</button>
+                        <button type="button" class="marketplace-type-tab <%= filters.listingType === 'exchange' ? 'active' : '' %>" data-listing-type="exchange">Exchange</button>
+                        <button type="button" class="marketplace-type-tab <%= filters.listingType === 'donate' ? 'active' : '' %>" data-listing-type="donate">Free</button>
+                    </div>
+                </div>
             </div>
+            <script>
+                document.querySelectorAll('.marketplace-type-tab').forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const typeSelect = document.getElementById('marketplace-listing-type');
+                        typeSelect.value = tab.dataset.listingType;
+                        typeSelect.form.submit();
+                    });
+                });
+            </script>
 
             <div class="market-layout">
-                <aside class="filter-panel">
-                    <div class="filter-title">
-                        <h2>Filters</h2>
-                    </div>
-
-                    <div class="filter-row">
-                        <div class="filter-group">
-                            <h3>Listing type</h3>
-                            <label>
-                                <input type="radio" name="listingType" value=""
-                                       <%= !filters.listingType ? 'checked' : '' %>>
-                                All types
-                            </label>
-                            <label>
-                                <input type="radio" name="listingType" value="sell"
-                                       <%= filters.listingType === 'sell' ? 'checked' : '' %>>
-                                For sale
-                            </label>
-                            <label>
-                                <input type="radio" name="listingType" value="exchange"
-                                       <%= filters.listingType === 'exchange' ? 'checked' : '' %>>
-                                Exchange
-                            </label>
-                            <label>
-                                <input type="radio" name="listingType" value="donate"
-                                       <%= filters.listingType === 'donate' ? 'checked' : '' %>>
-                                Free / donation
-                            </label>
-                        </div>
-                        <a class="btn btn-primary filter-action" href="/marketplace">Reset</a>
-                    </div>
-
-                    <div class="filter-row">
-                        <div class="filter-group">
-                            <h3>Condition</h3>
-                            <label>
-                                <input type="radio" name="condition" value=""
-                                       <%= !filters.condition ? 'checked' : '' %>>
-                                Any condition
-                            </label>
-                            <% ['Like new', 'Good', 'Usable'].forEach(condition => { %>
-                                <label>
-                                    <input type="radio" name="condition" value="<%= condition %>"
-                                           <%= filters.condition === condition ? 'checked' : '' %>>
-                                    <%= condition %>
-                                </label>
-                            <% }) %>
-                        </div>
-                        <button class="btn btn-primary filter-action" type="submit">Apply filters</button>
-                    </div>
-                </aside>
-
                 <section class="listing-area">
                     <div class="listing-toolbar">
                         <p>
