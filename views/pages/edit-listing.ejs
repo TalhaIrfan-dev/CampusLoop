@@ -68,33 +68,21 @@
                 </div>
             </section>
 
-            <section class="form-section">
-                <h2>Delivery information</h2>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="weightKg">Approximate weight (kg)</label>
-                        <input id="weightKg" name="weightKg" type="number" min="0" step="0.01"
-                               value="<%= listing.weight_kg === null ? '' : listing.weight_kg %>">
-                    </div>
-                    <div class="form-group">
-                        <label for="itemSize">Item size</label>
-                        <select id="itemSize" name="itemSize">
-                            <option value="">Select size</option>
-                            <% ['Small', 'Medium', 'Large', 'Extra large'].forEach(value => { %>
-                                <option value="<%= value %>" <%= listing.item_size === value ? 'selected' : '' %>><%= value %></option>
-                            <% }) %>
-                        </select>
-                    </div>
-                </div>
+            <section class="form-section" id="wanted-item-section" <%= listing.listing_type === 'exchange' ? '' : 'hidden' %>>
+                <h2>What would you like in exchange? (Optional)</h2>
                 <div class="form-group">
-                    <label for="isFragile">Is the item fragile?</label>
-                    <select id="isFragile" name="isFragile">
-                        <option value="no" <%= !listing.is_fragile ? 'selected' : '' %>>No</option>
-                        <option value="yes" <%= listing.is_fragile ? 'selected' : '' %>>Yes</option>
-                    </select>
+                    <label for="wantedItemDescription">Wanted item description</label>
+                    <textarea id="wantedItemDescription" name="wantedItemDescription" rows="3" maxlength="2000"><%= listing.wanted_item_description || '' %></textarea>
+                </div>
+                <% if (listing.wanted_item_image_path) { %>
+                    <div class="current-listing-image"><img src="<%= listing.wanted_item_image_path %>" alt="Wanted item reference"><span>Current reference image</span></div>
+                <% } %>
+                <div class="form-group">
+                    <label for="wantedItemImage">Upload a reference image (optional)</label>
+                    <input id="wantedItemImage" name="wantedItemImage" type="file" accept="image/jpeg,image/png,image/webp">
+                    <small class="small-muted">JPG, PNG or WEBP · Maximum 5 MB. Leave empty to keep the current image.</small>
                 </div>
             </section>
-
             <section class="form-section">
                 <h2>Item image</h2>
                 <% if (listing.image_path) { %>
@@ -120,13 +108,15 @@
     <script>
         const listingType = document.getElementById("listingType");
         const price = document.getElementById("price");
+        const wantedSection = document.getElementById("wanted-item-section");
         function updatePriceAvailability() {
             const isForSale = listingType.value === "sell";
             price.disabled = !isForSale;
             if (!isForSale) price.value = "";
         }
-        listingType.addEventListener("change", updatePriceAvailability);
+        listingType.addEventListener("change", () => { updatePriceAvailability(); wantedSection.hidden = listingType.value !== "exchange"; });
         updatePriceAvailability();
+        wantedSection.hidden = listingType.value !== "exchange";
     </script>
 </body>
 </html>

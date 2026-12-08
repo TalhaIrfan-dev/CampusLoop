@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create item request | CampusLoop</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { activePage: 'requests', showLogin: false, showSignup: false, showCreateListing: true }) %>
+    <main class="container page-main narrow-main">
+        <div class="breadcrumb"><a href="/requests">Item requests</a> / Create request</div>
+        <div class="page-heading compact-heading">
+            <div><span class="eyebrow">Looking for something?</span><h1>Create an item <span>request.</span></h1>
+            <p>Tell other students what you need. They can respond with an existing listing or a proposed item.</p></div>
+        </div>
+        <form class="listing-form" action="/requests" method="POST">
+            <div class="form-section">
+                <h2>What do you need?</h2>
+                <div class="form-group">
+                    <label for="item-title">Item title</label>
+                    <input id="item-title" name="itemTitle" maxlength="150" required placeholder="e.g. Database Systems textbook">
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="category">Category</label>
+                        <select id="category" name="category" required><option value="">Choose category</option>
+                            <% categories.forEach(category => { %><option value="<%= category %>"><%= category %></option><% }) %>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="condition">Acceptable condition</label>
+                        <select id="condition" name="condition" required><option value="">Choose condition</option>
+                            <% conditions.forEach(condition => { %><option value="<%= condition %>"><%= condition %></option><% }) %>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group"><label for="description">Description</label>
+                    <textarea id="description" name="description" rows="4" maxlength="2000" required placeholder="Add edition, size, or other details that may help students find a match."></textarea>
+                </div>
+                <div class="form-group"><label for="budget">Optional maximum budget (PKR)</label>
+                    <input id="budget" name="requestBudget" type="number" min="0" max="99999999.99" step="0.01" placeholder="Leave blank if flexible">
+                </div>
+            </div>
+            <div class="form-actions"><a class="btn btn-outline" href="/requests">Cancel</a>
+                <button class="btn btn-primary" type="submit">Publish request</button></div>
+        </form>
+    </main>
+    <%- include('../partials/footer', { showTagline: false }) %>
+</body>
+</html>
