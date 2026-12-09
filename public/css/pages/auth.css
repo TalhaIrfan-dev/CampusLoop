@@ -3,14 +3,6 @@
   min-height: 100vh; 
   background: linear-gradient(120deg,#f2f7ed,#fbfcfa); 
 }
-.auth-header { 
-  min-height: 85px; 
-  display: flex; 
-  align-items: center; justify-content: space-between; 
-}
-.auth-header .brand img { 
-  width: 190px; 
-}
 .auth-layout { min-height: calc(100vh - 85px); 
   display: grid; 
   grid-template-columns: 1fr 440px; 
@@ -94,5 +86,3 @@
   clip: rect(0,0,0,0); 
   white-space: nowrap; 
 }
-
-
