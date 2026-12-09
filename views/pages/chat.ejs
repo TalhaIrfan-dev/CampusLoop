@@ -1,37 +1,103 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chat | CampusLoop</title><link rel="stylesheet" href="/css/style.css"></head><body>
-<%- include('../partials/navbar', { activePage: 'messages', showLogin: false, showSignup: false, showCreateListing: true }) %>
-<main class="container page-main" data-chat data-conversation-id="<%= conversation.conversation_id %>" data-user-id="<%= currentUserId %>">
-<div class="breadcrumb"><a href="/messages">Messages</a> / Conversation</div>
-<div class="page-heading"><div><span class="eyebrow">Transaction #<%= conversation.transaction_id %></span><h1><%= conversation.item_title_snapshot %></h1>
-<p><%= currentUserId === Number(conversation.buyer_user_id) ? conversation.seller_name : conversation.buyer_name %></p></div>
-<span id="chat-connection-status">Connecting…</span></div>
-<section class="content-panel" id="chat-messages" style="max-height:520px;overflow-y:auto">
-<% messages.forEach(message => { %><article class="activity-row chat-message <%= Number(message.sender_user_id) === currentUserId ? 'chat-message-own' : 'chat-message-other' %>" data-message-id="<%= message.message_id %>"><div class="activity-text">
-<strong><%= Number(message.sender_user_id) === currentUserId ? 'You' : message.sender_name %></strong>
-<% if (message.message_type === 'image') { %><a href="<%= message.image_url %>" target="_blank" rel="noopener"><img class="chat-image" src="<%= message.image_url %>" alt="Shared image" loading="lazy"></a><% } else { %><p><%= message.message_text %></p><% } %><small><%= new Date(message.created_at).toLocaleString('en-PK') %></small>
-</div></article><% }) %>
-</section>
-<form id="chat-form" class="chat-composer">
-    <div class="chat-compose-row">
-        <div class="form-group chat-message-field">
-            <label class="sr-only" for="chat-message">Write a message</label>
-            <textarea id="chat-message" maxlength="2000" rows="2" placeholder="Write a message…"></textarea>
-        </div>
-        <label class="chat-attach-button" for="chat-image" title="Attach an image" aria-label="Attach an image">
-            <span aria-hidden="true">＋</span>
-            <input id="chat-image" type="file" accept="image/jpeg,image/png,image/webp">
-        </label>
-    </div>
-    <div id="chat-image-preview" class="chat-image-preview" hidden>
-        <img id="chat-image-preview-img" alt="Image preview" class="chat-image">
-        <button type="button" id="chat-image-clear" class="btn btn-outline">Remove image</button>
-    </div>
-    <p class="chat-upload-hint">JPG, PNG or WEBP · Max 5 MB</p>
-    <p id="chat-upload-error" role="alert"></p>
-    <button class="btn btn-primary chat-send-button" type="submit">Send message</button>
-</form>
-</main>
-<%- include('../partials/footer', { showTagline: false }) %>
-<script src="/socket.io/socket.io.js"></script><script src="/js/chat.js"></script></body></html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Chat | CampusLoop</title>
+        <link rel="stylesheet" href="/css/style.css">
+    </head>
+    <body>
+
+        <%- include('../partials/navbar', { activePage: 'messages', showLogin: false, showSignup: false, showCreateListing: true }) %>
+
+        <main class="container page-main" data-chat data-conversation-id="<%= conversation.conversation_id %>" data-user-id="<%= currentUserId %>">
+
+            <div class="breadcrumb">
+                <a href="/messages">Messages</a> 
+                / Conversation
+            </div>
+
+            <div class="page-heading">
+                <div>
+                    <span class="eyebrow">Transaction #<%= conversation.transaction_id %></span>
+                    <h1><%= conversation.item_title_snapshot %></h1>
+
+                    <p><%= currentUserId === Number(conversation.buyer_user_id) ? conversation.seller_name : conversation.buyer_name %></p>
+                </div>
+
+                <span id="chat-connection-status">Connecting…</span>
+            </div>
+
+            <section class="content-panel" id="chat-messages" style="max-height:520px;overflow-y:auto">
+
+                <% messages.forEach(message => { %>
+                    <article class="activity-row chat-message 
+                        <%= Number(message.sender_user_id) === currentUserId ? 'chat-message-own' : 'chat-message-other' %>" 
+                        data-message-id="<%= message.message_id %>">
+
+                        <div class="activity-text">
+
+                            <strong><%= Number(message.sender_user_id) === currentUserId ? 'You' : message.sender_name %></strong>
+
+                            <% if (message.message_type === 'image') { %>
+                                <a href="<%= message.image_url %>" target="_blank" rel="noopener">
+                                    <img class="chat-image" src="<%= message.image_url %>" alt="Shared image" loading="lazy">
+                                </a><% } 
+                            else { %>
+                                <p><%= message.message_text %></p>
+                                <% } 
+                            %><small><%= new Date(message.created_at).toLocaleString('en-PK') %></small>
+
+                        </div>
+                    </article>
+                <% }) %>
+
+            </section>
+
+            <form id="chat-form" class="chat-composer">
+
+                <div class="chat-compose-row">
+
+                    <div class="form-group chat-message-field">
+
+                        <label class="sr-only" for="chat-message">Write a message</label>
+
+                        <textarea id="chat-message" maxlength="2000" rows="2" placeholder="Write a message…"></textarea>
+
+                    </div>
+
+                    <label class="chat-attach-button" for="chat-image" title="Attach an image" aria-label="Attach an image">
+
+                        <span aria-hidden="true">＋</span>
+
+                        <input id="chat-image" type="file" accept="image/jpeg,image/png,image/webp">
+
+                    </label>
+
+                </div>
+
+                <div id="chat-image-preview" class="chat-image-preview" hidden>
+
+                    <img id="chat-image-preview-img" alt="Image preview" class="chat-image">
+
+                    <button type="button" id="chat-image-clear" class="btn btn-outline">Remove image</button>
+
+                </div>
+
+                <p class="chat-upload-hint">JPG, PNG or WEBP · Max 5 MB</p>
+
+                <p id="chat-upload-error" role="alert"></p>
+
+                <button class="btn btn-primary chat-send-button" type="submit">Send message</button>
+
+            </form>
+
+        </main>
+
+        <%- include('../partials/footer', { showTagline: false }) %>
+
+        <script src="/socket.io/socket.io.js"></script>
+        <script src="/js/chat.js"></script>
+    </body>
+</html>

@@ -1,23 +1,69 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My transactions | CampusLoop</title><link rel="stylesheet" href="/css/style.css"></head><body>
-<%- include('../partials/navbar', { activePage: 'transactions', showLogin: false, showSignup: false, showCreateListing: true }) %>
-<main class="container page-main">
-<div class="page-heading"><div><span class="eyebrow">Your agreements</span><h1>My <span>transactions.</span></h1><p>Follow accepted offers and item request agreements through completion.</p></div></div>
-<% if (transactions.length) { %>
-<section class="transaction-grid">
-<% transactions.forEach(item => { %>
-<article class="transaction-card">
-    <div class="transaction-card-top"><span class="transaction-type"><%= item.transaction_type %></span><span class="listing-status status-<%= item.status %>"><%= item.status %></span></div>
-    <h2><a href="/transactions/<%= item.transaction_id %>"><%= item.item_title_snapshot %></a></h2>
-    <div class="transaction-info-row">
-        <div class="transaction-info-item"><span>Buyer / requester</span><strong><%= item.buyer_name %></strong></div>
-        <div class="transaction-info-item"><span>Seller / responder</span><strong><%= item.seller_name %></strong></div>
-        <div class="transaction-info-item"><span>Created on</span><strong><%= new Date(item.created_at).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' }) %></strong></div>
-    </div>
-    <div class="transaction-card-bottom"><a class="btn btn-outline" href="/transactions/<%= item.transaction_id %>">View transaction details</a></div>
-</article>
-<% }) %>
-</section>
-<% } else { %><div class="market-empty-state"><h2>No transactions yet</h2><p>When an offer or request response is accepted, your transaction will appear here.</p><a class="btn btn-primary" href="/marketplace">Browse marketplace</a></div><% } %>
-</main><%- include('../partials/footer', { showTagline: false }) %></body></html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>My transactions | CampusLoop</title>
+        <link rel="stylesheet" href="/css/style.css">
+    </head>
+        <body>
+
+            <%- include('../partials/navbar', { activePage: 'transactions', showLogin: false, showSignup: false, showCreateListing: true }) %>
+
+            <main class="container page-main">
+
+                <div class="page-heading">
+                    <div><span class="eyebrow">Your agreements</span>
+                        <h1>My <span>transactions.</span></h1>
+                        <p>Follow accepted offers and item request agreements through completion.</p>
+                    </div>
+                </div>
+
+                <% if (transactions.length) { %>
+
+                    <section class="transaction-grid">
+
+                        <% transactions.forEach(item => { %>
+
+                            <article class="transaction-card">
+
+                                <div class="transaction-card-top">
+                                    <span class="transaction-type"><%= item.transaction_type %></span>
+                                    <span class="listing-status status-<%= item.status %>"><%= item.status %></span>
+                                </div>
+    
+                                <h2>
+                                    <a href="/transactions/<%= item.transaction_id %>"><%= item.item_title_snapshot %></a>
+                                </h2>
+    
+                                <div class="transaction-info-row">
+   
+                                    <div class="transaction-info-item"><span>Buyer / requester</span><strong><%= item.buyer_name %></strong></div>
+   
+                                    <div class="transaction-info-item"><span>Seller / responder</span><strong><%= item.seller_name %></strong></div>
+   
+                                    <div class="transaction-info-item"><span>Created on</span><strong><%= new Date(item.created_at).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' }) %></strong></div>
+   
+                                </div>
+   
+                                <div class="transaction-card-bottom">
+                                    <a class="btn btn-outline" href="/transactions/<%= item.transaction_id %>">View transaction details</a>
+                                </div>
+
+                            </article>
+
+                        <% }) %>
+
+                    </section>
+                <% } else { %>
+                    <div class="market-empty-state">
+                        <h2>No transactions yet</h2>
+                        <p>When an offer or request response is accepted, your transaction will appear here.</p>
+                        <a class="btn btn-primary" href="/marketplace">Browse marketplace</a>
+                    </div>
+                <% } %>
+
+            </main><%- include('../partials/footer', { showTagline: false }) %>
+        </body>
+</html>
